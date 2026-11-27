@@ -1,0 +1,7 @@
+﻿/src/backend/vendor/
+/src/backend/node_modules/
+/src/backend/.env
+/src/frontend/.dart_tool/
+/src/frontend/build/
+.DS_Store
+Thumbs.db

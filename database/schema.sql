@@ -1,0 +1,2 @@
+﻿-- Skema Database JASTY (Jambi Smart Healthy)
+-- Export struktur tabel MySQL/MariaDB ke file ini
