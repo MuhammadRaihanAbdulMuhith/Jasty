@@ -113,8 +113,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
       builder: (context, state) {
         final pages = [
           const HomeTab(),
-          const KonsultasiScreen(),
           const AntreanTab(),
+          const KonsultasiScreen(),
           const ProfileTab(),
         ];
 
