@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn() => redirect()->route('admin.dashboard'));
 
 Route::prefix('admin')->name('admin.')->group(function () {
+    Route::post('/puskesmas', [PortalController::class, 'switchPuskesmas'])->name('puskesmas.switch');
     Route::get('/dashboard', [PortalController::class, 'dashboard'])->name('dashboard');
     Route::patch('/antrean/{id}/status', [PortalController::class, 'updateStatusAntrean'])->name('antrean.status');
     Route::get('/knowledge', [PortalController::class, 'knowledge'])->name('knowledge');
