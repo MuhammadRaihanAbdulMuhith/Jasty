@@ -197,6 +197,8 @@ class JastyApiController extends Controller
     public function storeAntrean(Request $request)
     {
         $data = $request->validate([
+            'nama_pasien' => 'nullable|string|max:100',
+            'puskesmas' => 'required|in:Puskesmas Putri Ayu,Puskesmas Pakuan Baru,Puskesmas Talang Bakung',
             'poli' => 'required|in:Umum,Gigi,KIA,Imunisasi',
             'penjamin' => 'required|string',
             'tanggal_kunjungan' => 'required|date',
@@ -209,13 +211,19 @@ class JastyApiController extends Controller
             'Imunisasi' => 'D',
         };
 
-        $urutan = Antrean::where('poli', $data['poli'])->count() + 15;
+        $urutan = Antrean::where('puskesmas', $data['puskesmas'])
+            ->where('poli', $data['poli'])
+            ->count() + 15;
         $nomor = $prefix . '-' . str_pad((string) $urutan, 3, '0', STR_PAD_LEFT);
+        $namaPasien = isset($data['nama_pasien']) && trim($data['nama_pasien']) !== ''
+            ? trim($data['nama_pasien'])
+            : null;
 
         $antrean = Antrean::create([
             'id_user' => $request->user()->id,
+            'nama_pasien' => $namaPasien,
             'nomor_antrean' => $nomor,
-            'puskesmas' => 'Puskesmas Putri Ayu',
+            'puskesmas' => $data['puskesmas'],
             'poli' => $data['poli'],
             'penjamin' => $data['penjamin'],
             'tanggal_kunjungan' => $data['tanggal_kunjungan'],
