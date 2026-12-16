@@ -31,8 +31,8 @@
                     <span></span> Data Pasien
                 </a>
                 <a href="{{ route('admin.konsultasi') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.konsultasi') ? 'bg-orange-100/80 text-orange-600' : 'text-slate-600 hover:bg-orange-50' }}">
-    <span></span> Konsultasi Dokter
-</a>
+                    <span></span> Konsultasi Dokter
+                </a>
             </nav>
 
             <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Administrasi</div>
@@ -46,9 +46,22 @@
             </nav>
         </div>
 
-        <div class="pt-4 border-t border-orange-100">
-            <div class="font-bold text-sm text-slate-800">Petugas loket</div>
-            <div class="text-xs text-slate-500">Admin • Putri Ayu</div>
+        <div class="pt-4 border-t border-orange-100 space-y-3">
+            <div>
+                <div class="font-bold text-sm text-slate-800">{{ auth()->user()->name ?? 'Petugas loket' }}</div>
+                <div class="text-xs text-slate-500">Admin • Putri Ayu</div>
+            </div>
+
+            <form method="POST" action="{{ route('admin.logout') }}">
+                @csrf
+                <button
+                    type="submit"
+                    id="btn-logout"
+                    class="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200/70 transition cursor-pointer"
+                >
+                    Keluar (Logout)
+                </button>
+            </form>
         </div>
     </aside>
 
