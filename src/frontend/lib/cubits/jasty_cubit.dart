@@ -335,6 +335,8 @@ class JastyCubit extends Cubit<JastyState> {
   }
 
   Future<bool> ambilAntrean({
+    String? namaPasien,
+    required String puskesmas,
     required String poli,
     required String penjamin,
     required String tanggalKunjungan,
@@ -346,6 +348,8 @@ class JastyCubit extends Cubit<JastyState> {
 
     try {
       await _api.createAntrean(
+        namaPasien: namaPasien,
+        puskesmas: puskesmas,
         poli: poli,
         penjamin: penjamin,
         tanggalKunjungan: tanggalKunjungan,

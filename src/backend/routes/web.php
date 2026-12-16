@@ -14,9 +14,8 @@ Route::get('/login', [WebAuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [WebAuthController::class, 'login'])->name('login.submit');
 Route::post('/logout', [WebAuthController::class, 'logout'])->name('logout');
 
-// Portal Petugas (role: petugas)
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:petugas'])->group(function () {
-    // ===== ROUTE LAMA (tidak diubah) =====
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::post('/puskesmas', [PortalController::class, 'switchPuskesmas'])->name('puskesmas.switch');
     Route::get('/dashboard', [PortalController::class, 'dashboard'])->name('dashboard');
     Route::patch('/antrean/{id}/status', [PortalController::class, 'updateStatusAntrean'])->name('antrean.status');
     Route::get('/knowledge', [PortalController::class, 'knowledge'])->name('knowledge');

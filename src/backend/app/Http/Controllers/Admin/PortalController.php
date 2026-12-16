@@ -10,12 +10,57 @@ use App\Models\KnowledgeResponse;
 use App\Models\Konsultasi;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
 
 class PortalController extends Controller
 {
+    public const PUSKESMAS_LIST = [
+        'Puskesmas Putri Ayu',
+        'Puskesmas Pakuan Baru',
+        'Puskesmas Talang Bakung',
+    ];
+
+    private function resolveActivePuskesmas(Request $request): string
+    {
+        $requested = $request->input('puskesmas');
+        if (is_string($requested) && in_array($requested, self::PUSKESMAS_LIST, true)) {
+            $request->session()->put('admin_puskesmas', $requested);
+        }
+
+        $active = $request->session()->get('admin_puskesmas', self::PUSKESMAS_LIST[0]);
+        if (!in_array($active, self::PUSKESMAS_LIST, true)) {
+            $active = self::PUSKESMAS_LIST[0];
+        }
+
+        View::share([
+            'puskesmasList' => self::PUSKESMAS_LIST,
+            'activePuskesmas' => $active,
+        ]);
+
+        return $active;
+    }
+
+    public function switchPuskesmas(Request $request)
+    {
+        $data = $request->validate([
+            'puskesmas' => 'required|in:' . implode(',', self::PUSKESMAS_LIST),
+        ]);
+
+        $request->session()->put('admin_puskesmas', $data['puskesmas']);
+
+        $previousUrl = url()->previous();
+        $parsedPath = parse_url($previousUrl, PHP_URL_PATH) ?: route('admin.dashboard', [], false);
+
+        return redirect()->to($parsedPath . '?' . http_build_query(['puskesmas' => $data['puskesmas']]));
+    }
+
     public function dashboard(Request $request)
     {
-        $query = Antrean::with('user')->orderBy('nomor_antrean');
+        $activePuskesmas = $this->resolveActivePuskesmas($request);
+        $baseQuery = Antrean::where('puskesmas', $activePuskesmas);
+        $query = Antrean::with('user')
+            ->where('puskesmas', $activePuskesmas)
+            ->orderBy('nomor_antrean');
 
         if ($request->filled('status') && $request->status !== 'Semua') {
             $query->where('status_kehadiran', $request->status);
@@ -27,20 +72,22 @@ class PortalController extends Controller
             $s = $request->search;
             $query->where(function ($q) use ($s) {
                 $q->where('nomor_antrean', 'like', "%$s%")
+                  ->orWhere('nama_pasien', 'like', "%$s%")
                   ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%$s%")->orWhere('nik', 'like', "%$s%"));
             });
         }
 
         $antreans = $query->get();
         $selected = $request->filled('selected')
-            ? Antrean::with('user')->find($request->selected)
-            : $antreans->first();
+            ? Antrean::with('user')->where('puskesmas', $activePuskesmas)->find($request->selected)
+            : null;
+        $selected ??= $antreans->first();
 
         $stats = [
-            'total' => Antrean::count(),
-            'menunggu' => Antrean::where('status_kehadiran', 'Hadir')->count(),
-            'belum_hadir' => Antrean::where('status_kehadiran', 'Belum hadir')->count(),
-            'selesai' => Antrean::where('status_kehadiran', 'Selesai')->count(),
+            'total' => (clone $baseQuery)->count(),
+            'menunggu' => (clone $baseQuery)->where('status_kehadiran', 'Hadir')->count(),
+            'belum_hadir' => (clone $baseQuery)->where('status_kehadiran', 'Belum hadir')->count(),
+            'selesai' => (clone $baseQuery)->where('status_kehadiran', 'Selesai')->count(),
         ];
 
         return view('admin.dashboard', compact('antreans', 'selected', 'stats'));
@@ -48,7 +95,8 @@ class PortalController extends Controller
 
     public function updateStatusAntrean(Request $request, $id)
     {
-        $antrean = Antrean::findOrFail($id);
+        $activePuskesmas = $this->resolveActivePuskesmas($request);
+        $antrean = Antrean::where('puskesmas', $activePuskesmas)->findOrFail($id);
         $antrean->update(['status_kehadiran' => $request->status_kehadiran]);
 
         return back()->with('success', "Status antrean {$antrean->nomor_antrean} diperbarui menjadi {$request->status_kehadiran}.");
@@ -56,6 +104,7 @@ class PortalController extends Controller
 
     public function knowledge(Request $request)
     {
+        $this->resolveActivePuskesmas($request);
         $query = Intent::with('response')->orderBy('kode_intent');
         if ($request->filled('search')) {
             $s = $request->search;
@@ -108,7 +157,10 @@ class PortalController extends Controller
 
     public function chatLogs(Request $request)
     {
-        $query = ChatLog::with('user')->latest();
+        $activePuskesmas = $this->resolveActivePuskesmas($request);
+        $query = ChatLog::with('user')
+            ->whereHas('user.antreans', fn ($q) => $q->where('puskesmas', $activePuskesmas))
+            ->latest();
         if ($request->filled('status') && $request->status !== 'Semua') {
             $query->where('status_respon', $request->status);
         }
@@ -117,15 +169,24 @@ class PortalController extends Controller
         return view('admin.chat_logs', compact('logs'));
     }
 
-    public function pasien()
+    public function pasien(Request $request)
     {
-        $pasiens = User::where('role', 'pasien')->withCount('antreans')->latest()->get();
+        $activePuskesmas = $this->resolveActivePuskesmas($request);
+        $pasiens = User::where('role', 'pasien')
+            ->whereHas('antreans', fn ($q) => $q->where('puskesmas', $activePuskesmas))
+            ->withCount(['antreans' => fn ($q) => $q->where('puskesmas', $activePuskesmas)])
+            ->latest()
+            ->get();
+
         return view('admin.pasien', compact('pasiens'));
     }
 
-    public function konsultasi()
+    public function konsultasi(Request $request)
     {
-        $konsultasis = Konsultasi::latest()->get();
+        $activePuskesmas = $this->resolveActivePuskesmas($request);
+        $konsultasis = Konsultasi::whereHas('user.antreans', fn ($q) => $q->where('puskesmas', $activePuskesmas))
+            ->latest()
+            ->get();
         $users = User::whereIn('id', $konsultasis->pluck('id_user'))->get()->keyBy('id');
 
         foreach ($konsultasis as $item) {
@@ -137,9 +198,11 @@ class PortalController extends Controller
 
     public function balasKonsultasi(Request $request, $id)
     {
+        $activePuskesmas = $this->resolveActivePuskesmas($request);
         $request->validate(['tanggapan_dokter' => 'required|string']);
 
-        $konsul = Konsultasi::findOrFail($id);
+        $konsul = Konsultasi::whereHas('user.antreans', fn ($q) => $q->where('puskesmas', $activePuskesmas))
+            ->findOrFail($id);
         $konsul->update([
             'tanggapan_dokter' => $request->tanggapan_dokter,
             'status' => 'Dijawab',

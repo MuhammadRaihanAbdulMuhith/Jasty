@@ -154,19 +154,27 @@ class JastyApiService {
   }
 
   Future<AntreanModel> createAntrean({
+    String? namaPasien,
+    required String puskesmas,
     required String poli,
     required String penjamin,
     required String tanggalKunjungan,
   }) async {
     final token = await getToken();
+    final payload = <String, dynamic>{
+      'puskesmas': puskesmas,
+      'poli': poli,
+      'penjamin': penjamin,
+      'tanggal_kunjungan': tanggalKunjungan,
+    };
+    final cleanName = namaPasien?.trim();
+    if (cleanName != null && cleanName.isNotEmpty) {
+      payload['nama_pasien'] = cleanName;
+    }
     final res = await http.post(
       Uri.parse('${ApiConfig.baseUrl}/antrean'),
       headers: _headers(token: token),
-      body: jsonEncode({
-        'poli': poli,
-        'penjamin': penjamin,
-        'tanggal_kunjungan': tanggalKunjungan,
-      }),
+      body: jsonEncode(payload),
     );
     final body = jsonDecode(res.body) as Map;
     if ((res.statusCode == 200 || res.statusCode == 201) && body['status'] == true) {
@@ -219,36 +227,5 @@ class JastyApiService {
       return KonsultasiModel.fromJson(dataMap);
     }
     throw Exception(body['message']?.toString() ?? 'Gagal mengirim konsultasi.');
-  }
-
-  Future<({String status, List<PesanKonsultasiModel> pesan})> fetchPesan(int idKonsultasi) async {
-    final token = await getToken();
-    final res = await http.get(
-      Uri.parse('${ApiConfig.baseUrl}/konsultasi/$idKonsultasi/pesan'),
-      headers: _headers(token: token),
-    );
-    final body = jsonDecode(res.body) as Map;
-    if (res.statusCode == 200 && body['status'] == true) {
-      final raw = body['data'] as List;
-      return (
-        status: body['konsultasi_status']?.toString() ?? '',
-        pesan: raw
-            .map((e) => PesanKonsultasiModel.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-      );
-    }
-    throw Exception(body['message']?.toString() ?? 'Gagal memuat pesan.');
-  }
-
-  Future<void> kirimPesan(int idKonsultasi, String isi) async {
-    final token = await getToken();
-    final res = await http.post(
-      Uri.parse('${ApiConfig.baseUrl}/konsultasi/$idKonsultasi/pesan'),
-      headers: _headers(token: token),
-      body: jsonEncode({'isi_pesan': isi}),
-    );
-    final body = jsonDecode(res.body) as Map;
-    if ((res.statusCode == 200 || res.statusCode == 201) && body['status'] == true) return;
-    throw Exception(body['message']?.toString() ?? 'Gagal mengirim pesan.');
   }
 }
