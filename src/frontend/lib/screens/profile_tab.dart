@@ -542,9 +542,25 @@ class _ProfileTabState extends State<ProfileTab> {
     );
 
     if (confirm == true && context.mounted) {
+      final messenger = ScaffoldMessenger.of(context);
+      final cubit = context.read<JastyCubit>();
+
       _activeAccountKey = null;
       _customProfile = null;
-      await context.read<JastyCubit>().logout();
+      await cubit.logout();
+
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        const SnackBar(
+          backgroundColor: Color(0xFF059669),
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 3),
+          content: Text(
+            'Berhasil logout! Anda telah keluar dari akun.',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+      );
     }
   }
 
