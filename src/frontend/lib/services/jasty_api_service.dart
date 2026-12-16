@@ -6,6 +6,7 @@ import '../config/api_config.dart';
 import '../models/antrean_model.dart';
 import '../models/knowledge_model.dart';
 import '../models/konsultasi_model.dart';
+import '../models/pesan_model.dart';
 import '../models/user_model.dart';
 
 class JastyApiService {
@@ -197,7 +198,7 @@ class JastyApiService {
         .toList();
   }
 
-  Future<KonsultasiModel> createKonsultasi({
+    Future<KonsultasiModel> createKonsultasi({
     required String poli,
     required String namaDokter,
     required String keluhan,
@@ -218,5 +219,36 @@ class JastyApiService {
       return KonsultasiModel.fromJson(dataMap);
     }
     throw Exception(body['message']?.toString() ?? 'Gagal mengirim konsultasi.');
+  }
+
+  Future<({String status, List<PesanKonsultasiModel> pesan})> fetchPesan(int idKonsultasi) async {
+    final token = await getToken();
+    final res = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/konsultasi/$idKonsultasi/pesan'),
+      headers: _headers(token: token),
+    );
+    final body = jsonDecode(res.body) as Map;
+    if (res.statusCode == 200 && body['status'] == true) {
+      final raw = body['data'] as List;
+      return (
+        status: body['konsultasi_status']?.toString() ?? '',
+        pesan: raw
+            .map((e) => PesanKonsultasiModel.fromJson((e as Map).cast<String, dynamic>()))
+            .toList(),
+      );
+    }
+    throw Exception(body['message']?.toString() ?? 'Gagal memuat pesan.');
+  }
+
+  Future<void> kirimPesan(int idKonsultasi, String isi) async {
+    final token = await getToken();
+    final res = await http.post(
+      Uri.parse('${ApiConfig.baseUrl}/konsultasi/$idKonsultasi/pesan'),
+      headers: _headers(token: token),
+      body: jsonEncode({'isi_pesan': isi}),
+    );
+    final body = jsonDecode(res.body) as Map;
+    if ((res.statusCode == 200 || res.statusCode == 201) && body['status'] == true) return;
+    throw Exception(body['message']?.toString() ?? 'Gagal mengirim pesan.');
   }
 }

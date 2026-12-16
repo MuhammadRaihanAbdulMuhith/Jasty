@@ -141,5 +141,6 @@ class DatabaseSeeder extends Seeder
             'confidence_score' => 0.35,
             'status_respon' => 'FALLBACK',
         ]);
+            $this->call(KonsultasiSeeder::class);
     }
 }

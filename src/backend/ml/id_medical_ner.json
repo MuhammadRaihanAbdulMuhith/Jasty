@@ -1,0 +1,198 @@
+[
+  {
+    "text": "Dok saya sering pusing berdenyut di kepala belakang dan tengkuk terasa kaku sejak seminggu ini, apakah ini gejala hipertensi?",
+    "annotations": [
+      { "token": "pusing", "label": "GEJALA" },
+      { "token": "tengkuk terasa kaku", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Malam hari kepala saya suka nyeri dan jantung terasa berdebar kencang setelah makan asin, takutnya hipertensi kambuh.",
+    "annotations": [
+      { "token": "nyeri", "label": "GEJALA" },
+      { "token": "jantung terasa berdebar", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Sudah beberapa hari ini saya mudah lelah, pandangan agak kabur, dan sakit kepala, apakah tanda hipertensi?",
+    "annotations": [
+      { "token": "mudah lelah", "label": "GEJALA" },
+      { "token": "sakit kepala", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok tengkuk saya berat dan sering pusing terutama saat bangun tidur, apa ini mengarah ke hipertensi?",
+    "annotations": [
+      { "token": "tengkuk saya berat", "label": "GEJALA" },
+      { "token": "pusing", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Saya sering merasa pusing dan dada terasa tidak nyaman saat kurang tidur, bagaimana mencegah hipertensi?",
+    "annotations": [
+      { "token": "pusing", "label": "GEJALA" },
+      { "token": "dada terasa tidak nyaman", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Kepala bagian belakang terasa nyeri cekot-cekot dan badan lemas, apakah ini termasuk gejala hipertensi?",
+    "annotations": [
+      { "token": "nyeri cekot-cekot", "label": "GEJALA" },
+      { "token": "badan lemas", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok saya merasa pusing kliyengan dan leher belakang pegal sejak kemarin, apakah berhubungan dengan hipertensi?",
+    "annotations": [
+      { "token": "pusing kliyengan", "label": "GEJALA" },
+      { "token": "leher belakang pegal", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Sering sakit kepala dan telinga berdenging saat stres kerja, apakah itu tanda awal hipertensi?",
+    "annotations": [
+      { "token": "sakit kepala", "label": "GEJALA" },
+      { "token": "telinga berdenging", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok saya merasakan pusing berputar ringan dan tengkuk kaku setelah olahraga berat, apa ini hipertensi?",
+    "annotations": [
+      { "token": "pusing berputar ringan", "label": "GEJALA" },
+      { "token": "tengkuk kaku", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Badan terasa pegal-pegal dan kepala sering pusing mendadak, apakah perlu waspada hipertensi?",
+    "annotations": [
+      { "token": "pegal-pegal", "label": "GEJALA" },
+      { "token": "pusing mendadak", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok saya sering sakit kepala di bagian belakang dan mudah cemas, apakah ini ciri hipertensi?",
+    "annotations": [
+      { "token": "sakit kepala", "label": "GEJALA" },
+      { "token": "mudah cemas", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Kepala terasa berat dan leher kaku disertai pusing ringan, apakah ini tanda hipertensi?",
+    "annotations": [
+      { "token": "kepala terasa berat", "label": "GEJALA" },
+      { "token": "leher kaku", "label": "GEJALA" },
+      { "token": "pusing ringan", "label": "GEJALA" },
+      { "token": "hipertensi", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok ulu hati saya terasa perih dan perut kembung setelah telat makan, apakah ini gejala maag?",
+    "annotations": [
+      { "token": "ulu hati saya terasa perih", "label": "GEJALA" },
+      { "token": "perut kembung", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Sering mual dan perut terasa panas seperti terbakar terutama pagi hari, apa ini maag?",
+    "annotations": [
+      { "token": "mual", "label": "GEJALA" },
+      { "token": "perut terasa panas", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok perut bagian atas nyeri melilit dan cepat kenyang saat makan, apakah ini tanda maag?",
+    "annotations": [
+      { "token": "nyeri melilit", "label": "GEJALA" },
+      { "token": "cepat kenyang", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Saya sering sendawa, perut begah, dan agak mual setelah makan pedas, apakah ini maag?",
+    "annotations": [
+      { "token": "sendawa", "label": "GEJALA" },
+      { "token": "perut begah", "label": "GEJALA" },
+      { "token": "mual", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok lambung terasa perih dan tidak nyaman saat perut kosong, bagaimana mengatasi maag?",
+    "annotations": [
+      { "token": "lambung terasa perih", "label": "GEJALA" },
+      { "token": "tidak nyaman", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Perut sering kembung dan terasa penuh padahal makan sedikit, apakah ini gejala maag?",
+    "annotations": [
+      { "token": "perut sering kembung", "label": "GEJALA" },
+      { "token": "terasa penuh", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok saya merasa mual dan nyeri di ulu hati sejak minum kopi, apa ini maag kambuh?",
+    "annotations": [
+      { "token": "mual", "label": "GEJALA" },
+      { "token": "nyeri di ulu hati", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Ulu hati perih disertai rasa asam di mulut dan mual ringan, apakah ini maag?",
+    "annotations": [
+      { "token": "ulu hati perih", "label": "GEJALA" },
+      { "token": "rasa asam di mulut", "label": "GEJALA" },
+      { "token": "mual ringan", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok perut saya sering terasa perih saat malam hari dan agak kembung, apakah ini maag?",
+    "annotations": [
+      { "token": "perih", "label": "GEJALA" },
+      { "token": "kembung", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Sering merasa mual, perut sebah, dan nyeri ringan di perut atas, apakah ciri maag?",
+    "annotations": [
+      { "token": "mual", "label": "GEJALA" },
+      { "token": "perut sebah", "label": "GEJALA" },
+      { "token": "nyeri ringan", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Dok ulu hati terasa nyeri seperti ditusuk dan perut kembung, apakah ini gejala maag?",
+    "annotations": [
+      { "token": "nyeri seperti ditusuk", "label": "GEJALA" },
+      { "token": "perut kembung", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  },
+  {
+    "text": "Saya mengalami mual dan perut terasa perih setelah makan makanan asam, apakah ini maag?",
+    "annotations": [
+      { "token": "mual", "label": "GEJALA" },
+      { "token": "perut terasa perih", "label": "GEJALA" },
+      { "token": "maag", "label": "PENYAKIT" }
+    ]
+  }
+]
