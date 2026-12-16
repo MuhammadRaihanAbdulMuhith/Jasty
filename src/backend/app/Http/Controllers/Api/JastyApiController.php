@@ -8,6 +8,8 @@ use App\Models\ChatLog;
 use App\Models\Intent;
 use App\Models\Konsultasi;
 use App\Models\User;
+use App\Models\PesanKonsultasi;
+use App\Services\KlasifikasiKeluhan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -56,6 +58,13 @@ class JastyApiController extends Controller
                 'status' => false,
                 'message' => 'Email atau kata sandi tidak valid.',
             ], 401);
+        }
+
+        if ($user->role !== 'pasien') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Akun dokter dan petugas masuk melalui portal web JASTY, bukan aplikasi mobile.',
+            ], 403);
         }
 
         $token = $user->createToken('jasty-mobile')->plainTextToken;
@@ -253,7 +262,7 @@ class JastyApiController extends Controller
         return response()->json(['status' => true, 'data' => $data]);
     }
 
-    public function storeKonsultasi(Request $request)
+        public function storeKonsultasi(Request $request)
     {
         $data = $request->validate([
             'poli' => 'required|string',
@@ -261,15 +270,62 @@ class JastyApiController extends Controller
             'keluhan' => 'required|string',
         ]);
 
+        // 1. Simpan keluhan awal. Tidak ada balasan otomatis.
         $konsul = Konsultasi::create([
             'id_user' => $request->user()->id,
             'poli' => $data['poli'],
             'nama_dokter' => $data['nama_dokter'],
             'keluhan' => $data['keluhan'],
-            'tanggapan_dokter' => 'Terima kasih atas keluhannya. Disarankan istirahat cukup, perbanyak minum air putih, dan silakan ambil nomor antrean ke ' . $data['poli'] . ' Puskesmas Putri Ayu jika gejala berlanjut lebih dari 2 hari.',
-            'status' => 'Dijawab',
+            'status' => 'Menunggu',
         ]);
 
-        return response()->json(['status' => true, 'data' => $konsul], 201);
+        // 2. Klasifikasi keluhan awal dengan SVM (null jika model belum tersedia / teks ditolak).
+        $kategori = KlasifikasiKeluhan::prediksi($data['keluhan']);
+        if ($kategori) {
+            $konsul->update([
+                'kategori_keluhan' => $kategori,
+                'waktu_klasifikasi' => now(),
+            ]);
+        }
+
+        return response()->json(['status' => true, 'data' => $konsul->fresh()], 201);
+    }
+
+    private function konsultasiMilikUser(Request $request, $id): Konsultasi
+    {
+        return Konsultasi::where('id_user', $request->user()->id)->findOrFail($id);
+    }
+
+    public function getPesan(Request $request, $id)
+    {
+        $konsul = $this->konsultasiMilikUser($request, $id);
+
+        return response()->json([
+            'status' => true,
+            'konsultasi_status' => $konsul->status,
+            'data' => $konsul->pesan()->get(),
+        ]);
+    }
+
+    public function storePesan(Request $request, $id)
+    {
+        $konsul = $this->konsultasiMilikUser($request, $id);
+        $data = $request->validate(['isi_pesan' => 'required|string|max:2000']);
+
+        if ($konsul->status === 'Selesai') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Konsultasi sudah diselesaikan oleh tenaga kesehatan.',
+            ], 422);
+        }
+
+        $pesan = PesanKonsultasi::create([
+            'id_konsultasi' => $konsul->id_konsultasi,
+            'id_pengirim' => $request->user()->id,
+            'peran' => 'pasien',
+            'isi_pesan' => trim($data['isi_pesan']),
+        ]);
+
+        return response()->json(['status' => true, 'data' => $pesan], 201);
     }
 }

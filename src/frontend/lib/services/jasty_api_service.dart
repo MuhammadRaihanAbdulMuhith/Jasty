@@ -6,6 +6,7 @@ import '../config/api_config.dart';
 import '../models/antrean_model.dart';
 import '../models/knowledge_model.dart';
 import '../models/konsultasi_model.dart';
+import '../models/pesan_model.dart';
 import '../models/user_model.dart';
 
 class JastyApiService {
@@ -205,7 +206,7 @@ class JastyApiService {
         .toList();
   }
 
-  Future<KonsultasiModel> createKonsultasi({
+    Future<KonsultasiModel> createKonsultasi({
     required String poli,
     required String namaDokter,
     required String keluhan,
