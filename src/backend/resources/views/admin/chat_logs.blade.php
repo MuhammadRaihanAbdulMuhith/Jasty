@@ -3,9 +3,10 @@
 <div class="flex justify-between items-center mb-6">
     <div>
         <h1 class="text-2xl font-bold text-slate-900">Log Riwayat Percakapan</h1>
-        <p class="text-sm text-slate-500">Pemantauan pertanyaan pasien (SUCCESS & FALLBACK) dari aplikasi mobile JASTY.</p>
+        <p class="text-sm text-slate-500">Pemantauan pertanyaan pasien (SUCCESS & FALLBACK) pada <span class="font-semibold text-orange-600">{{ $activePuskesmas ?? 'Puskesmas Putri Ayu' }}</span>.</p>
     </div>
     <form method="GET" class="flex gap-2">
+        <input type="hidden" name="puskesmas" value="{{ $activePuskesmas ?? 'Puskesmas Putri Ayu' }}">
         <select name="status" onchange="this.form.submit()" class="px-3.5 py-2 text-xs rounded-xl border border-orange-200 bg-white">
             <option value="Semua">Semua Status</option>
             <option value="SUCCESS" {{ request('status') === 'SUCCESS' ? 'selected' : '' }}>SUCCESS</option>
@@ -26,7 +27,7 @@
             </tr>
         </thead>
         <tbody class="divide-y divide-orange-50">
-            @foreach($logs as $log)
+            @forelse($logs as $log)
             <tr>
                 <td class="py-3 text-xs text-slate-500">{{ $log->created_at->format('d M Y H:i') }}</td>
                 <td class="font-semibold">{{ $log->user->name }}</td>
@@ -38,7 +39,13 @@
                     </span>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="5" class="py-8 text-center text-xs text-slate-400">
+                    Belum ada riwayat percakapan pasien untuk {{ $activePuskesmas ?? 'Puskesmas Putri Ayu' }}.
+                </td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
 </div>

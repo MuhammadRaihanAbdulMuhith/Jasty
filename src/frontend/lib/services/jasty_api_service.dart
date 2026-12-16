@@ -153,19 +153,27 @@ class JastyApiService {
   }
 
   Future<AntreanModel> createAntrean({
+    String? namaPasien,
+    required String puskesmas,
     required String poli,
     required String penjamin,
     required String tanggalKunjungan,
   }) async {
     final token = await getToken();
+    final payload = <String, dynamic>{
+      'puskesmas': puskesmas,
+      'poli': poli,
+      'penjamin': penjamin,
+      'tanggal_kunjungan': tanggalKunjungan,
+    };
+    final cleanName = namaPasien?.trim();
+    if (cleanName != null && cleanName.isNotEmpty) {
+      payload['nama_pasien'] = cleanName;
+    }
     final res = await http.post(
       Uri.parse('${ApiConfig.baseUrl}/antrean'),
       headers: _headers(token: token),
-      body: jsonEncode({
-        'poli': poli,
-        'penjamin': penjamin,
-        'tanggal_kunjungan': tanggalKunjungan,
-      }),
+      body: jsonEncode(payload),
     );
     final body = jsonDecode(res.body) as Map;
     if ((res.statusCode == 200 || res.statusCode == 201) && body['status'] == true) {

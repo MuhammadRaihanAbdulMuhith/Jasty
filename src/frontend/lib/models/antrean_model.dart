@@ -1,5 +1,6 @@
 class AntreanModel {
   final int idAntrean;
+  final String? namaPasien;
   final String nomorAntrean;
   final String puskesmas;
   final String poli;
@@ -10,6 +11,7 @@ class AntreanModel {
 
   AntreanModel({
     required this.idAntrean,
+    this.namaPasien,
     required this.nomorAntrean,
     required this.puskesmas,
     required this.poli,
@@ -21,6 +23,7 @@ class AntreanModel {
 
   factory AntreanModel.fromJson(Map<String, dynamic> json) => AntreanModel(
         idAntrean: json['id_antrean'] ?? 0,
+        namaPasien: json['nama_pasien']?.toString(),
         nomorAntrean: json['nomor_antrean'] ?? '-',
         puskesmas: json['puskesmas'] ?? 'Puskesmas Putri Ayu',
         poli: json['poli'] ?? 'Umum',
