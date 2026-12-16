@@ -6,6 +6,7 @@ import '../config/api_config.dart';
 import '../models/antrean_model.dart';
 import '../models/knowledge_model.dart';
 import '../models/konsultasi_model.dart';
+import '../models/pesan_model.dart';
 import '../models/user_model.dart';
 
 class JastyApiService {
@@ -153,19 +154,27 @@ class JastyApiService {
   }
 
   Future<AntreanModel> createAntrean({
+    String? namaPasien,
+    required String puskesmas,
     required String poli,
     required String penjamin,
     required String tanggalKunjungan,
   }) async {
     final token = await getToken();
+    final payload = <String, dynamic>{
+      'puskesmas': puskesmas,
+      'poli': poli,
+      'penjamin': penjamin,
+      'tanggal_kunjungan': tanggalKunjungan,
+    };
+    final cleanName = namaPasien?.trim();
+    if (cleanName != null && cleanName.isNotEmpty) {
+      payload['nama_pasien'] = cleanName;
+    }
     final res = await http.post(
       Uri.parse('${ApiConfig.baseUrl}/antrean'),
       headers: _headers(token: token),
-      body: jsonEncode({
-        'poli': poli,
-        'penjamin': penjamin,
-        'tanggal_kunjungan': tanggalKunjungan,
-      }),
+      body: jsonEncode(payload),
     );
     final body = jsonDecode(res.body) as Map;
     if ((res.statusCode == 200 || res.statusCode == 201) && body['status'] == true) {
@@ -197,7 +206,7 @@ class JastyApiService {
         .toList();
   }
 
-  Future<KonsultasiModel> createKonsultasi({
+    Future<KonsultasiModel> createKonsultasi({
     required String poli,
     required String namaDokter,
     required String keluhan,
