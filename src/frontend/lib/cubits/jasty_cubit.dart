@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../models/antrean_model.dart';
 import '../models/chat_message_model.dart';
 import '../models/knowledge_model.dart';
@@ -49,12 +50,16 @@ class JastyState {
     return JastyState(
       isLoading: isLoading ?? this.isLoading,
       isSendingChat: isSendingChat ?? this.isSendingChat,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      errorMessage: clearError
+          ? null
+          : (errorMessage ?? this.errorMessage),
       user: clearUser ? null : (user ?? this.user),
       navIndex: navIndex ?? this.navIndex,
       knowledgeList: knowledgeList ?? this.knowledgeList,
       messages: messages ?? this.messages,
-      antreanAktif: clearAntreanAktif ? null : (antreanAktif ?? this.antreanAktif),
+      antreanAktif: clearAntreanAktif
+          ? null
+          : (antreanAktif ?? this.antreanAktif),
       riwayatAntrean: riwayatAntrean ?? this.riwayatAntrean,
       konsultasiList: konsultasiList ?? this.konsultasiList,
     );
@@ -67,19 +72,32 @@ class JastyCubit extends Cubit<JastyState> {
   JastyCubit(this._api) : super(const JastyState());
 
   Future<void> initApp() async {
-    emit(state.copyWith(isLoading: true, clearError: true));
+    emit(state.copyWith(
+      isLoading: true,
+      clearError: true,
+    ));
+
     try {
       final token = await _api.getToken();
       final savedUser = await _api.getSavedUser();
       final kb = await _api.fetchKnowledge();
 
       if (token != null && savedUser != null) {
-        await refreshDashboardData(user: savedUser, kb: kb);
+        await refreshDashboardData(
+          user: savedUser,
+          kb: kb,
+        );
       } else {
-        emit(state.copyWith(isLoading: false, knowledgeList: kb));
+        emit(state.copyWith(
+          isLoading: false,
+          knowledgeList: kb,
+        ));
       }
     } catch (e) {
-      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: e.toString(),
+      ));
     }
   }
 
@@ -89,8 +107,23 @@ class JastyCubit extends Cubit<JastyState> {
   }) async {
     try {
       final knowledge = kb ?? await _api.fetchKnowledge();
-      final antreanRes = await _api.fetchAntrean();
-      final konsulRes = await _api.fetchKonsultasi();
+
+      final activeUser = user ?? state.user;
+
+      // Endpoint antrean dan konsultasi yang tersedia
+      // saat ini merupakan endpoint khusus pasien.
+      // Dokter dan petugas tidak boleh menggunakan
+      // endpoint tersebut sebagai pengganti API role mereka.
+
+      final isPatient = activeUser?.role == 'pasien';
+
+      final antreanRes = isPatient
+          ? await _api.fetchAntrean()
+          : null;
+
+      final konsulRes = isPatient
+          ? await _api.fetchKonsultasi()
+          : null;
 
       final initialMessages = state.messages.isEmpty
           ? [
@@ -108,28 +141,49 @@ class JastyCubit extends Cubit<JastyState> {
         isLoading: false,
         user: user ?? state.user,
         knowledgeList: knowledge,
-        antreanAktif: antreanRes.aktif,
-        riwayatAntrean: antreanRes.riwayat,
-        konsultasiList: konsulRes,
+        antreanAktif: antreanRes?.aktif,
+        riwayatAntrean:
+            antreanRes?.riwayat ?? const [],
+        konsultasiList:
+            konsulRes ?? const [],
         messages: initialMessages,
       ));
     } catch (e) {
-      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: e.toString(),
+      ));
     }
   }
 
-  Future<bool> login(String email, String password) async {
-    emit(state.copyWith(isLoading: true, clearError: true));
+  Future<bool> login(
+    String email,
+    String password,
+  ) async {
+    emit(state.copyWith(
+      isLoading: true,
+      clearError: true,
+    ));
+
     try {
       final res = await _api.login(email, password);
-      final user = UserModel.fromJson(res['user'] as Map<String, dynamic>);
+
+      final user = UserModel.fromJson(
+        (res['user'] as Map).cast<String, dynamic>(),
+      );
+
       await refreshDashboardData(user: user);
+
       return true;
     } catch (e) {
       emit(state.copyWith(
         isLoading: false,
-        errorMessage: e.toString().replaceFirst('Exception: ', ''),
+        errorMessage: e.toString().replaceFirst(
+          'Exception: ',
+          '',
+        ),
       ));
+
       return false;
     }
   }
@@ -141,7 +195,11 @@ class JastyCubit extends Cubit<JastyState> {
     String? nik,
     String? noTelepon,
   }) async {
-    emit(state.copyWith(isLoading: true, clearError: true));
+    emit(state.copyWith(
+      isLoading: true,
+      clearError: true,
+    ));
+
     try {
       await _api.register(
         name: name,
@@ -150,13 +208,21 @@ class JastyCubit extends Cubit<JastyState> {
         nik: nik,
         noTelepon: noTelepon,
       );
-      emit(state.copyWith(isLoading: false));
+
+      emit(state.copyWith(
+        isLoading: false,
+      ));
+
       return true;
     } catch (e) {
       emit(state.copyWith(
         isLoading: false,
-        errorMessage: e.toString().replaceFirst('Exception: ', ''),
+        errorMessage: e.toString().replaceFirst(
+          'Exception: ',
+          '',
+        ),
       ));
+
       return false;
     }
   }
@@ -167,6 +233,7 @@ class JastyCubit extends Cubit<JastyState> {
     required String noTelepon,
   }) async {
     final current = state.user;
+
     if (current == null) return;
 
     final updatedMap = <String, dynamic>{
@@ -175,40 +242,66 @@ class JastyCubit extends Cubit<JastyState> {
       'email': current.email,
       'nik': nik,
       'no_telepon': noTelepon,
+      'role': current.role,
     };
 
     final token = await _api.getToken();
+
     if (token != null) {
-      await _api.saveSession(token, updatedMap);
+      await _api.saveSession(
+        token,
+        updatedMap,
+      );
     }
 
-    emit(state.copyWith(user: UserModel.fromJson(updatedMap)));
+    emit(state.copyWith(
+      user: UserModel.fromJson(updatedMap),
+    ));
   }
 
   Future<void> logout() async {
     emit(state.copyWith(isLoading: true));
-    await _api.logout();
-    emit(const JastyState(isLoading: false));
+
+    try {
+      await _api.logout();
+    } finally {
+      emit(const JastyState());
+    }
   }
 
   void changeNavIndex(int index) {
-    emit(state.copyWith(navIndex: index));
+    emit(state.copyWith(
+      navIndex: index,
+    ));
   }
 
   Future<void> sendChatMessage(String text) async {
     final clean = text.trim();
-    if (clean.isEmpty || state.isSendingChat) return;
+
+    if (clean.isEmpty || state.isSendingChat) {
+      return;
+    }
 
     final userTime = formatCurrentTime();
+
     final updatedWithUser = [
       ...state.messages,
-      ChatMessageModel(text: clean, isUser: true, waktu: userTime),
+      ChatMessageModel(
+        text: clean,
+        isUser: true,
+        waktu: userTime,
+      ),
     ];
 
-    emit(state.copyWith(messages: updatedWithUser, isSendingChat: true, clearError: true));
+    emit(state.copyWith(
+      messages: updatedWithUser,
+      isSendingChat: true,
+      clearError: true,
+    ));
 
     try {
       final data = await _api.askChatbot(clean);
+
       final botMsg = ChatMessageModel(
         text: data['balasan']?.toString() ?? '',
         isUser: false,
@@ -216,8 +309,12 @@ class JastyCubit extends Cubit<JastyState> {
         statusRespon: data['status_respon']?.toString(),
         waktu: formatCurrentTime(),
       );
+
       emit(state.copyWith(
-        messages: [...state.messages, botMsg],
+        messages: [
+          ...state.messages,
+          botMsg,
+        ],
         isSendingChat: false,
       ));
     } catch (e) {
@@ -225,7 +322,8 @@ class JastyCubit extends Cubit<JastyState> {
         messages: [
           ...state.messages,
           ChatMessageModel(
-            text: 'Maaf, terjadi gangguan koneksi ke server JASTY.',
+            text:
+                'Maaf, terjadi gangguan koneksi ke server JASTY.',
             isUser: false,
             statusRespon: 'FALLBACK',
             waktu: formatCurrentTime(),
@@ -243,7 +341,11 @@ class JastyCubit extends Cubit<JastyState> {
     required String penjamin,
     required String tanggalKunjungan,
   }) async {
-    emit(state.copyWith(isLoading: true, clearError: true));
+    emit(state.copyWith(
+      isLoading: true,
+      clearError: true,
+    ));
+
     try {
       await _api.createAntrean(
         namaPasien: namaPasien,
@@ -252,20 +354,30 @@ class JastyCubit extends Cubit<JastyState> {
         penjamin: penjamin,
         tanggalKunjungan: tanggalKunjungan,
       );
+
       await refreshDashboardData();
+
       return true;
     } catch (e) {
       emit(state.copyWith(
         isLoading: false,
-        errorMessage: e.toString().replaceFirst('Exception: ', ''),
+        errorMessage: e.toString().replaceFirst(
+          'Exception: ',
+          '',
+        ),
       ));
+
       return false;
     }
   }
 
   Future<void> batalkanAntrean(int idAntrean) async {
-    emit(state.copyWith(isLoading: true));
+    emit(state.copyWith(
+      isLoading: true,
+    ));
+
     await _api.cancelAntrean(idAntrean);
+
     await refreshDashboardData();
   }
 
@@ -274,20 +386,30 @@ class JastyCubit extends Cubit<JastyState> {
     required String namaDokter,
     required String keluhan,
   }) async {
-    emit(state.copyWith(isLoading: true, clearError: true));
+    emit(state.copyWith(
+      isLoading: true,
+      clearError: true,
+    ));
+
     try {
       await _api.createKonsultasi(
         poli: poli,
         namaDokter: namaDokter,
         keluhan: keluhan,
       );
+
       await refreshDashboardData();
+
       return true;
     } catch (e) {
       emit(state.copyWith(
         isLoading: false,
-        errorMessage: e.toString().replaceFirst('Exception: ', ''),
+        errorMessage: e.toString().replaceFirst(
+          'Exception: ',
+          '',
+        ),
       ));
+
       return false;
     }
   }
@@ -295,7 +417,9 @@ class JastyCubit extends Cubit<JastyState> {
 
 String formatCurrentTime() {
   final now = DateTime.now();
+
   final h = now.hour.toString().padLeft(2, '0');
   final m = now.minute.toString().padLeft(2, '0');
+
   return '$h.$m';
 }

@@ -8,8 +8,11 @@ use App\Models\ChatLog;
 use App\Models\Intent;
 use App\Models\Konsultasi;
 use App\Models\User;
+use App\Models\PesanKonsultasi;
+use App\Services\KlasifikasiKeluhan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 
 class JastyApiController extends Controller
 {
@@ -58,6 +61,13 @@ class JastyApiController extends Controller
             ], 401);
         }
 
+        if ($user->role !== 'pasien') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Akun dokter dan petugas masuk melalui portal web JASTY, bukan aplikasi mobile.',
+            ], 403);
+        }
+
         $token = $user->createToken('jasty-mobile')->plainTextToken;
 
         return response()->json([
@@ -90,50 +100,73 @@ class JastyApiController extends Controller
         return response()->json(['status' => true, 'data' => $intents]);
     }
 
-    // Chatbot tanya jawab (Rule/Keyword Matching fungsional tanpa ML dulu + simpan ke chat_logs)
+    // Chatbot tanya jawab terintegrasi Python NLP + Multinomial Naive Bayes (dengan fallback keyword otomatis)
     public function askChatbot(Request $request)
     {
         $request->validate(['pesan' => 'required|string']);
         $rawPesan = trim($request->pesan);
-        $pesan = $this->normalizeText($rawPesan);
-        $tokens = array_filter(explode(' ', $pesan));
 
-        $intents = Intent::with('response')->get();
-
+        $kode = 'FALLBACK';
+        $confidence = 0.0;
+        $statusRespon = 'FALLBACK';
         $matchedIntent = null;
-        $bestScore = 0;
 
-        foreach ($intents as $intent) {
-            $keywords = array_filter(array_map(
-                fn ($kw) => $this->normalizeText((string) $kw),
-                explode(',', (string) $intent->keywords)
-            ));
+        try {
+            $mlResponse = Http::timeout(3)->post('http://127.0.0.1:8001/predict', [
+                'pesan' => $rawPesan,
+            ]);
 
-            $hits = 0;
-            foreach ($keywords as $kw) {
-                if ($kw === '') {
-                    continue;
+            if ($mlResponse->successful()) {
+                $result = $mlResponse->json();
+                $kode = $result['intent'] ?? 'FALLBACK';
+                $confidence = (float) ($result['confidence_score'] ?? 0.0);
+                $statusRespon = $result['status_respon'] ?? 'FALLBACK';
+
+                if ($statusRespon === 'SUCCESS' && $kode !== 'FALLBACK') {
+                    $matchedIntent = Intent::with('response')->where('kode_intent', $kode)->first();
                 }
-                if (str_contains($pesan, $kw) || in_array($kw, $tokens, true)) {
-                    $hits++;
+            }
+        } catch (\Throwable $e) {
+            // Cadangan keyword matching apabila service Python belum dijalankan
+            $pesan = $this->normalizeText($rawPesan);
+            $tokens = array_filter(explode(' ', $pesan));
+            $bestScore = 0;
+
+            foreach (Intent::with('response')->get() as $intent) {
+                $keywords = array_filter(array_map(
+                    fn ($kw) => $this->normalizeText((string) $kw),
+                    explode(',', (string) $intent->keywords)
+                ));
+
+                $hits = 0;
+                foreach ($keywords as $kw) {
+                    if ($kw === '') {
+                        continue;
+                    }
+                    if (str_contains($pesan, $kw) || in_array($kw, $tokens, true)) {
+                        $hits++;
+                    }
+                }
+
+                if ($hits > $bestScore) {
+                    $bestScore = $hits;
+                    $matchedIntent = $intent;
                 }
             }
 
-            if ($hits > $bestScore) {
-                $bestScore = $hits;
-                $matchedIntent = $intent;
+            if ($matchedIntent) {
+                $kode = $matchedIntent->kode_intent;
+                $confidence = min(0.95, 0.75 + ($bestScore * 0.05));
+                $statusRespon = 'SUCCESS';
             }
         }
 
-        if ($matchedIntent && $matchedIntent->response) {
+        if ($matchedIntent && $matchedIntent->response && $statusRespon === 'SUCCESS') {
             $reply = $matchedIntent->response->teks_jawaban;
-            $kode = $matchedIntent->kode_intent;
-            $confidence = min(0.95, 0.75 + ($bestScore * 0.05));
-            $statusRespon = 'SUCCESS';
         } else {
             $reply = 'Maaf, saya belum bisa memastikan informasi tersebut. Petugas kami siap membantu.';
             $kode = 'FALLBACK';
-            $confidence = 0.35;
+            $confidence = $confidence > 0 ? $confidence : 0.35;
             $statusRespon = 'FALLBACK';
         }
 
@@ -253,7 +286,7 @@ class JastyApiController extends Controller
         return response()->json(['status' => true, 'data' => $data]);
     }
 
-    public function storeKonsultasi(Request $request)
+        public function storeKonsultasi(Request $request)
     {
         $data = $request->validate([
             'poli' => 'required|string',
@@ -261,15 +294,62 @@ class JastyApiController extends Controller
             'keluhan' => 'required|string',
         ]);
 
+        // 1. Simpan keluhan awal. Tidak ada balasan otomatis.
         $konsul = Konsultasi::create([
             'id_user' => $request->user()->id,
             'poli' => $data['poli'],
             'nama_dokter' => $data['nama_dokter'],
             'keluhan' => $data['keluhan'],
-            'tanggapan_dokter' => 'Terima kasih atas keluhannya. Disarankan istirahat cukup, perbanyak minum air putih, dan silakan ambil nomor antrean ke ' . $data['poli'] . ' Puskesmas Putri Ayu jika gejala berlanjut lebih dari 2 hari.',
-            'status' => 'Dijawab',
+            'status' => 'Menunggu',
         ]);
 
-        return response()->json(['status' => true, 'data' => $konsul], 201);
+        // 2. Klasifikasi keluhan awal dengan SVM (null jika model belum tersedia / teks ditolak).
+        $kategori = KlasifikasiKeluhan::prediksi($data['keluhan']);
+        if ($kategori) {
+            $konsul->update([
+                'kategori_keluhan' => $kategori,
+                'waktu_klasifikasi' => now(),
+            ]);
+        }
+
+        return response()->json(['status' => true, 'data' => $konsul->fresh()], 201);
+    }
+
+    private function konsultasiMilikUser(Request $request, $id): Konsultasi
+    {
+        return Konsultasi::where('id_user', $request->user()->id)->findOrFail($id);
+    }
+
+    public function getPesan(Request $request, $id)
+    {
+        $konsul = $this->konsultasiMilikUser($request, $id);
+
+        return response()->json([
+            'status' => true,
+            'konsultasi_status' => $konsul->status,
+            'data' => $konsul->pesan()->get(),
+        ]);
+    }
+
+    public function storePesan(Request $request, $id)
+    {
+        $konsul = $this->konsultasiMilikUser($request, $id);
+        $data = $request->validate(['isi_pesan' => 'required|string|max:2000']);
+
+        if ($konsul->status === 'Selesai') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Konsultasi sudah diselesaikan oleh tenaga kesehatan.',
+            ], 422);
+        }
+
+        $pesan = PesanKonsultasi::create([
+            'id_konsultasi' => $konsul->id_konsultasi,
+            'id_pengirim' => $request->user()->id,
+            'peran' => 'pasien',
+            'isi_pesan' => trim($data['isi_pesan']),
+        ]);
+
+        return response()->json(['status' => true, 'data' => $pesan], 201);
     }
 }

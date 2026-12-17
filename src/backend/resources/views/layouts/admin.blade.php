@@ -7,9 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#FFFDF9] text-slate-800 font-sans antialiased">
-<div class="min-h-screen flex">
+<div class="min-h-screen flex flex-col md:flex-row">
     <!-- SIDEBAR -->
-    <aside class="w-64 bg-white border-r border-orange-100 flex flex-col justify-between p-5">
+    <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-orange-100 flex flex-col justify-between p-5">
         <div>
             <div class="flex items-center gap-2.5 mb-6">
                 <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold text-xl">+</div>
@@ -59,10 +59,15 @@
     </aside>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-1 p-8 overflow-y-auto">
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
         @if(session('success'))
             <div class="mb-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
                 {{ session('success') }}
+            </div>
+        @endif
+        @if($errors->any())
+            <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+                {{ $errors->first() }}
             </div>
         @endif
         @yield('content')

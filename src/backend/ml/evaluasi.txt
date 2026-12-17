@@ -1,0 +1,22 @@
+Hold-out 80/20 -> accuracy: 1.0000 (n uji = 5)
+5-fold CV      -> accuracy: 0.9583 | macro-F1: 0.9583
+
+Ambang skor | cakupan | akurasi pada yang diterima
+-0.5 | 100% | 95.8%
+-0.4 | 100% | 95.8%
+-0.3 | 100% | 95.8%
+-0.2 | 100% | 95.8%
+-0.1 | 100% | 95.8%
++0.0 | 100% | 95.8%
+
+Ambang dipakai aplikasi: -0.5
+
+Laporan hold-out:
+              precision    recall  f1-score   support
+
+  hipertensi       1.00      1.00      1.00         3
+        maag       1.00      1.00      1.00         2
+
+    accuracy                           1.00         5
+   macro avg       1.00      1.00      1.00         5
+weighted avg       1.00      1.00      1.00         5

@@ -117,19 +117,33 @@ class PortalController extends Controller
 
     public function storeKnowledge(Request $request)
     {
+        $request->merge([
+            'kode_intent' => trim((string) $request->kode_intent),
+            'nama_layanan' => trim((string) $request->nama_layanan),
+            'deskripsi_singkat' => trim((string) $request->deskripsi_singkat),
+            'keywords' => trim((string) $request->keywords),
+            'teks_jawaban' => trim((string) $request->teks_jawaban),
+        ]);
+
         $request->validate([
-            'kode_intent' => 'required|unique:intents,kode_intent',
+            'kode_intent' => 'required|string|unique:intents,kode_intent',
             'nama_layanan' => 'required|string',
             'deskripsi_singkat' => 'nullable|string',
             'keywords' => 'required|string',
             'teks_jawaban' => 'required|string',
+        ], [
+            'kode_intent.required' => 'Kode intent wajib diisi dan tidak boleh kosong.',
+            'kode_intent.unique' => 'Kode intent sudah terdaftar di sistem.',
+            'nama_layanan.required' => 'Nama topik layanan wajib diisi dan tidak boleh kosong.',
+            'keywords.required' => 'Kata kunci pemisah koma wajib diisi dan tidak boleh kosong.',
+            'teks_jawaban.required' => 'Teks jawaban resmi wajib diisi dan tidak boleh kosong.',
         ]);
 
         $intent = Intent::create($request->only(['kode_intent', 'nama_layanan', 'deskripsi_singkat', 'keywords']));
 
         KnowledgeResponse::create([
             'id_intent' => $intent->id_intent,
-            'id_admin' => User::where('role', 'petugas')->first()?->id,
+            'id_admin' => auth()->id() ?? User::where('role', 'petugas')->first()?->id,
             'teks_jawaban' => $request->teks_jawaban,
             'tanggal_verifikasi' => now()->toDateString(),
         ]);
@@ -139,6 +153,24 @@ class PortalController extends Controller
 
     public function updateKnowledge(Request $request, $id)
     {
+        $request->merge([
+            'nama_layanan' => trim((string) $request->nama_layanan),
+            'deskripsi_singkat' => trim((string) $request->deskripsi_singkat),
+            'keywords' => trim((string) $request->keywords),
+            'teks_jawaban' => trim((string) $request->teks_jawaban),
+        ]);
+
+        $request->validate([
+            'nama_layanan' => 'required|string',
+            'deskripsi_singkat' => 'nullable|string',
+            'keywords' => 'required|string',
+            'teks_jawaban' => 'required|string',
+        ], [
+            'nama_layanan.required' => 'Nama topik layanan tidak boleh kosong.',
+            'keywords.required' => 'Kata kunci tidak boleh kosong.',
+            'teks_jawaban.required' => 'Teks jawaban resmi tidak boleh kosong.',
+        ]);
+
         $intent = Intent::findOrFail($id);
         $intent->update($request->only(['nama_layanan', 'deskripsi_singkat', 'keywords']));
         $intent->response()->updateOrCreate(

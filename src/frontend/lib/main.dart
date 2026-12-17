@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'cubits/jasty_cubit.dart';
@@ -26,7 +27,9 @@ class JastyApp extends StatelessWidget {
             if (state.isLoading && state.user == null) {
               return const Scaffold(
                 body: Center(
-                  child: CircularProgressIndicator(color: JastyColors.orangePrimary),
+                  child: CircularProgressIndicator(
+                    color: JastyColors.orangePrimary,
+                  ),
                 ),
               );
             }
