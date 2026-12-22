@@ -450,7 +450,7 @@ class _HomeTabState extends State<HomeTab> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Ambil nomor antrean Poli Puskesmas Putri Ayu langsung dari aplikasi.',
+                                    'Ambil nomor antrean langsung dari aplikasi.',
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       color: Colors.white.withValues(
@@ -465,7 +465,7 @@ class _HomeTabState extends State<HomeTab> {
                                     child: ElevatedButton(
                                       onPressed: () => context
                                           .read<JastyCubit>()
-                                          .changeNavIndex(2),
+                                          .changeNavIndex(1),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.white,
                                         foregroundColor: JastyColors.orangeDark,

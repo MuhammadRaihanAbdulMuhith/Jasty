@@ -125,6 +125,13 @@ class JastyCubit extends Cubit<JastyState> {
           ? await _api.fetchKonsultasi()
           : null;
 
+      final riwayatList = antreanRes?.riwayat ?? const <AntreanModel>[];
+      AntreanModel? antreanUntukCard = antreanRes?.aktif;
+
+      if (antreanUntukCard == null && riwayatList.isNotEmpty) {
+        antreanUntukCard = riwayatList.first;
+      }
+
       final initialMessages = state.messages.isEmpty
           ? [
               ChatMessageModel(
@@ -141,11 +148,10 @@ class JastyCubit extends Cubit<JastyState> {
         isLoading: false,
         user: user ?? state.user,
         knowledgeList: knowledge,
-        antreanAktif: antreanRes?.aktif,
-        riwayatAntrean:
-            antreanRes?.riwayat ?? const [],
-        konsultasiList:
-            konsulRes ?? const [],
+        antreanAktif: antreanUntukCard,
+        clearAntreanAktif: antreanUntukCard == null,
+        riwayatAntrean: riwayatList,
+        konsultasiList: konsulRes ?? const [],
         messages: initialMessages,
       ));
     } catch (e) {

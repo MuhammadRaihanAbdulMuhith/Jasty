@@ -37,8 +37,21 @@
                     <span></span> Data Pasien
                 </a>
                 <a href="{{ route('admin.konsultasi', ['puskesmas' => $activePuskesmas ?? 'Puskesmas Putri Ayu']) }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.konsultasi') ? 'bg-orange-100/80 text-orange-600' : 'text-slate-600 hover:bg-orange-50' }}">
-    <span></span> Konsultasi Dokter
-</a>
+                    <span></span> Konsultasi Dokter
+                </a>
+            </nav>
+
+            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Kelola Konsultasi Online</div>
+            <nav class="space-y-1 mb-6">
+                <a href="{{ route('admin.poli', ['puskesmas' => $activePuskesmas ?? 'Puskesmas Putri Ayu']) }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.poli*') ? 'bg-orange-100/80 text-orange-600' : 'text-slate-600 hover:bg-orange-50' }}">
+                    <span></span> Data Poli
+                </a>
+                <a href="{{ route('admin.dokter', ['puskesmas' => $activePuskesmas ?? 'Puskesmas Putri Ayu']) }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.dokter*') ? 'bg-orange-100/80 text-orange-600' : 'text-slate-600 hover:bg-orange-50' }}">
+                    <span></span> Data Dokter
+                </a>
+                <a href="{{ route('admin.jadwal', ['puskesmas' => $activePuskesmas ?? 'Puskesmas Putri Ayu']) }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.jadwal*') ? 'bg-orange-100/80 text-orange-600' : 'text-slate-600 hover:bg-orange-50' }}">
+                    <span></span> Jadwal Praktik
+                </a>
             </nav>
 
             <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Administrasi</div>
@@ -52,9 +65,17 @@
             </nav>
         </div>
 
-        <div class="pt-4 border-t border-orange-100">
-            <div class="font-bold text-sm text-slate-800">Petugas loket</div>
-            <div class="text-xs text-slate-500">Admin • {{ str_replace('Puskesmas ', '', $activePuskesmas ?? 'Puskesmas Putri Ayu') }}</div>
+        <div class="pt-4 mt-6 border-t border-orange-100">
+            <div class="font-bold text-sm text-slate-800">{{ auth()->user()->name ?? 'Petugas loket' }}</div>
+            <div class="text-xs text-slate-500 mb-3">Admin • {{ str_replace('Puskesmas ', '', $activePuskesmas ?? 'Puskesmas Putri Ayu') }}</div>
+            @if(Route::has('logout'))
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full text-sm font-semibold text-orange-600 border border-orange-200 rounded-xl py-2 hover:bg-orange-50">
+                        Keluar
+                    </button>
+                </form>
+            @endif
         </div>
     </aside>
 
