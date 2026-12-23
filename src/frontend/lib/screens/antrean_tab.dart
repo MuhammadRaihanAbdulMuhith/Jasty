@@ -56,29 +56,32 @@ class _AntreanTabState extends State<AntreanTab> {
     _nikController.text = state.user!.nik ?? '';
   }
 
-  InputDecoration _inputDecoration(String hint) => InputDecoration(
-    hintText: hint,
-    hintStyle: const TextStyle(fontSize: 13, color: JastyColors.textMuted),
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(11),
-      borderSide: const BorderSide(color: JastyColors.borderSoft),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(11),
-      borderSide: const BorderSide(color: JastyColors.orangeDark, width: 1.4),
-    ),
-    errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(11),
-      borderSide: const BorderSide(color: Colors.redAccent),
-    ),
-    focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(11),
-      borderSide: const BorderSide(color: Colors.redAccent, width: 1.4),
-    ),
-  );
+  InputDecoration _inputDecoration(String hint) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
+      filled: true,
+      fillColor: colorScheme.surfaceContainerLow,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: BorderSide(color: colorScheme.primary, width: 1.4),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: BorderSide(color: colorScheme.error),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: BorderSide(color: colorScheme.error, width: 1.4),
+      ),
+    );
+  }
 
   Widget _field({
     required String label,
@@ -115,12 +118,13 @@ class _AntreanTabState extends State<AntreanTab> {
     required Widget child,
     EdgeInsets padding = const EdgeInsets.all(16),
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFEFE6DF)),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: child,
     );
@@ -128,6 +132,7 @@ class _AntreanTabState extends State<AntreanTab> {
 
   Widget _stepProgress({int? currentStep}) {
     final activeStep = currentStep ?? _step;
+    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: List.generate(3, (index) {
         return Expanded(
@@ -136,8 +141,8 @@ class _AntreanTabState extends State<AntreanTab> {
             margin: EdgeInsets.only(right: index == 2 ? 0 : 5),
             decoration: BoxDecoration(
               color: index <= activeStep
-                  ? JastyColors.orangeDark
-                  : const Color(0xFFEFE6DF),
+                  ? colorScheme.primary
+                  : colorScheme.outlineVariant,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -151,13 +156,14 @@ class _AntreanTabState extends State<AntreanTab> {
     required String title,
     required String subtitle,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           stepLabel.toUpperCase(),
-          style: const TextStyle(
-            color: JastyColors.orangeDark,
+          style: TextStyle(
+            color: colorScheme.primary,
             fontSize: 10,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.8,
@@ -166,18 +172,19 @@ class _AntreanTabState extends State<AntreanTab> {
         const SizedBox(height: 7),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
             height: 1.15,
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 6),
         Text(
           subtitle,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
-            color: JastyColors.textMuted,
+            color: colorScheme.onSurfaceVariant,
             height: 1.4,
           ),
         ),
@@ -190,14 +197,15 @@ class _AntreanTabState extends State<AntreanTab> {
     required VoidCallback? onPressed,
     bool loading = false,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return SizedBox(
       height: 48,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: JastyColors.orangeDark,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: JastyColors.orangeDark.withValues(
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
+          disabledBackgroundColor: colorScheme.primary.withValues(
             alpha: 0.55,
           ),
           shape: RoundedRectangleBorder(
@@ -333,6 +341,10 @@ class _AntreanTabState extends State<AntreanTab> {
 
   Widget _poliOption(({String name, String description}) poli) {
     final selected = _selectedPoli == poli.name;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: InkWell(
@@ -341,11 +353,15 @@ class _AntreanTabState extends State<AntreanTab> {
         child: Container(
           padding: const EdgeInsets.all(11),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFFFF1E8) : Colors.white,
+            color: selected
+                ? colorScheme.primaryContainer.withValues(
+                    alpha: isDark ? 0.38 : 0.65,
+                  )
+                : colorScheme.surfaceContainerLow,
             border: Border.all(
               color: selected
-                  ? JastyColors.orangeDark
-                  : const Color(0xFFEFE6DF),
+                  ? colorScheme.primary
+                  : colorScheme.outlineVariant,
             ),
             borderRadius: BorderRadius.circular(11),
           ),
@@ -357,8 +373,8 @@ class _AntreanTabState extends State<AntreanTab> {
                     : Icons.radio_button_unchecked,
                 size: 19,
                 color: selected
-                    ? JastyColors.orangeDark
-                    : const Color(0xFFB8B0AA),
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -367,17 +383,18 @@ class _AntreanTabState extends State<AntreanTab> {
                   children: [
                     Text(
                       'Poli ${poli.name}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       poli.description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
-                        color: JastyColors.textMuted,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -533,26 +550,28 @@ class _AntreanTabState extends State<AntreanTab> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF1E8),
+            color: Theme.of(context).colorScheme.primaryContainer.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark ? 0.32 : 0.65,
+            ),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Sesuai kebutuhan Anda',
                 style: TextStyle(
                   fontSize: 11,
-                  color: JastyColors.orangeDark,
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Text(
                 'Pastikan poli dan penjamin yang dipilih sesuai dengan kebutuhan layanan Anda.',
                 style: TextStyle(
                   fontSize: 10,
-                  color: JastyColors.textMuted,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   height: 1.35,
                 ),
               ),
@@ -571,9 +590,12 @@ class _AntreanTabState extends State<AntreanTab> {
         Center(
           child: TextButton(
             onPressed: () => setState(() => _step = 0),
-            child: const Text(
+            child: Text(
               'Kembali ke data diri',
-              style: TextStyle(fontSize: 11, color: JastyColors.textMuted),
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),
@@ -615,12 +637,13 @@ class _AntreanTabState extends State<AntreanTab> {
     required String title,
     required String detail,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 17, color: JastyColors.orangeDark),
+          Icon(icon, size: 17, color: colorScheme.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -628,17 +651,18 @@ class _AntreanTabState extends State<AntreanTab> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: JastyColors.textMuted,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   detail,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ],
@@ -701,6 +725,7 @@ class _AntreanTabState extends State<AntreanTab> {
   }
 
   Widget _ticket(AntreanModel antrean, JastyState state) {
+    final colorScheme = Theme.of(context).colorScheme;
     final status = antrean.statusKehadiran.toLowerCase() == 'hadir'
         ? 'Sudah check-in'
         : 'Menunggu giliran';
@@ -719,22 +744,22 @@ class _AntreanTabState extends State<AntreanTab> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF1E8),
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.circle,
                       size: 7,
-                      color: JastyColors.orangeDark,
+                      color: colorScheme.primary,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       status,
-                      style: const TextStyle(
-                        color: JastyColors.orangeDark,
+                      style: TextStyle(
+                        color: colorScheme.onPrimaryContainer,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                       ),
@@ -743,17 +768,17 @@ class _AntreanTabState extends State<AntreanTab> {
                 ),
               ),
               const SizedBox(height: 15),
-              const Text(
+              Text(
                 'Nomor antrean Anda',
-                style: TextStyle(fontSize: 11, color: JastyColors.textMuted),
+                style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 3),
               Text(
                 antrean.nomorAntrean,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 44,
                   height: 1.1,
-                  color: JastyColors.orangeDark,
+                  color: colorScheme.primary,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1,
                 ),
@@ -761,45 +786,47 @@ class _AntreanTabState extends State<AntreanTab> {
               const SizedBox(height: 7),
               Text(
                 'Poli ${antrean.poli}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 antrean.puskesmas,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: JastyColors.textMuted,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 17),
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFF9F4),
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Column(
                         children: [
-                          const Text(
+                          Text(
                             'ESTIMASI GILIRAN',
                             style: TextStyle(
                               fontSize: 9,
-                              color: JastyColors.textMuted,
+                              color: colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             antrean.jamEstimasi,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                         ],
@@ -808,16 +835,16 @@ class _AntreanTabState extends State<AntreanTab> {
                     Container(
                       width: 1,
                       height: 34,
-                      color: const Color(0xFFEFE6DF),
+                      color: colorScheme.outlineVariant,
                     ),
                     Expanded(
                       child: Column(
                         children: [
-                          const Text(
+                          Text(
                             'PENJAMIN',
                             style: TextStyle(
                               fontSize: 9,
-                              color: JastyColors.textMuted,
+                              color: colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -825,9 +852,10 @@ class _AntreanTabState extends State<AntreanTab> {
                           Text(
                             antrean.penjamin,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                         ],
@@ -840,9 +868,13 @@ class _AntreanTabState extends State<AntreanTab> {
           ),
         ),
         const SizedBox(height: 15),
-        const Text(
+        Text(
           'Detail kunjungan',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            color: colorScheme.onSurface,
+          ),
         ),
         const SizedBox(height: 8),
         _card(
@@ -853,13 +885,13 @@ class _AntreanTabState extends State<AntreanTab> {
                 title: 'Tanggal kunjungan',
                 detail: _formatDate(antrean.tanggalKunjungan),
               ),
-              const Divider(height: 1, color: Color(0xFFEFE6DF)),
+              Divider(height: 1, color: colorScheme.outlineVariant),
               _ticketDetail(
                 icon: Icons.location_on_outlined,
                 title: 'Lokasi',
                 detail: antrean.puskesmas,
               ),
-              const Divider(height: 1, color: Color(0xFFEFE6DF)),
+              Divider(height: 1, color: colorScheme.outlineVariant),
               _ticketDetail(
                 icon: Icons.person_outline_rounded,
                 title: 'Nama pasien',
@@ -874,18 +906,18 @@ class _AntreanTabState extends State<AntreanTab> {
           ),
         ),
         const SizedBox(height: 10),
-        const Row(
+        Row(
           children: [
             Icon(
               Icons.notifications_none_rounded,
               size: 16,
-              color: JastyColors.orangeDark,
+              color: colorScheme.primary,
             ),
-            SizedBox(width: 7),
+            const SizedBox(width: 7),
             Expanded(
               child: Text(
                 'Datang 10 menit sebelum estimasi giliran Anda.',
-                style: TextStyle(fontSize: 10, color: JastyColors.textMuted),
+                style: TextStyle(fontSize: 10, color: colorScheme.onSurfaceVariant),
               ),
             ),
           ],
@@ -893,11 +925,11 @@ class _AntreanTabState extends State<AntreanTab> {
         Center(
           child: TextButton(
             onPressed: state.isLoading ? null : () => _cancelQueue(antrean),
-            child: const Text(
+            child: Text(
               'Batalkan antrean',
               style: TextStyle(
                 fontSize: 11,
-                color: JastyColors.orangeDark,
+                color: colorScheme.primary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -908,11 +940,11 @@ class _AntreanTabState extends State<AntreanTab> {
             onPressed: state.isLoading
                 ? null
                 : () => _resetEntryForm(dismissedAntreanId: antrean.idAntrean),
-            child: const Text(
+            child: Text(
               'Kembali ke antrean awal',
               style: TextStyle(
                 fontSize: 11,
-                color: JastyColors.textMuted,
+                color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -964,20 +996,25 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: [
         Text(
           number,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: JastyColors.orangeDark,
+            color: colorScheme.primary,
             fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            color: colorScheme.onSurface,
+          ),
         ),
       ],
     );

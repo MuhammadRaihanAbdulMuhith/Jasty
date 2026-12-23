@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/jasty_cubit.dart';
-import '../theme/jasty_theme.dart';
 import 'antrean_tab.dart';
 import 'chatbot_screen.dart';
 import 'home_tab.dart';
@@ -35,10 +34,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
   }
 
   Widget _buildDrawer(JastyState state, {required bool isModal}) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return NavigationDrawer(
       selectedIndex: state.navIndex,
-      backgroundColor: Colors.white,
-      indicatorColor: JastyColors.orangeSoft,
+      backgroundColor: colorScheme.surface,
+      indicatorColor: colorScheme.primaryContainer,
       onDestinationSelected: (idx) => _onSelectDestination(idx, closeDrawer: isModal),
       children: [
         Padding(
@@ -46,7 +47,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           child: Row(
             children: [
               const SizedBox(width: 12),
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -54,35 +55,35 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: JastyColors.orangePrimary,
+                      color: colorScheme.primary,
                     ),
                   ),
                   Text(
                     'Jambi Smart Healthy',
-                    style: TextStyle(fontSize: 11, color: JastyColors.textMuted),
+                    style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
             ],
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(24, 8, 24, 6),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 6),
           child: Text(
             'MENU UTAMA',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: JastyColors.textMuted),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colorScheme.onSurfaceVariant),
           ),
         ),
         ..._destinations.map(
           (d) => NavigationDrawerDestination(
-            icon: Icon(d.icon, color: JastyColors.textMuted),
-            selectedIcon: Icon(d.selectedIcon, color: JastyColors.orangeDark),
+            icon: Icon(d.icon, color: colorScheme.onSurfaceVariant),
+            selectedIcon: Icon(d.selectedIcon, color: colorScheme.onPrimaryContainer),
             label: Text(d.label, style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          child: Divider(color: JastyColors.orangeSoft),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: Divider(color: colorScheme.outlineVariant),
         ),
         const SizedBox(height: 8),
         Padding(
@@ -97,8 +98,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
             icon: const Icon(Icons.logout_rounded, size: 18),
             label: const Text('Keluar Akun'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.red.shade700,
-              side: BorderSide(color: Colors.red.shade200),
+              foregroundColor: colorScheme.error,
+              side: BorderSide(color: colorScheme.error.withValues(alpha: 0.45)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -109,6 +110,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return BlocBuilder<JastyCubit, JastyState>(
       builder: (context, state) {
         final pages = [
@@ -133,7 +136,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                       width: 270,
                       child: _buildDrawer(state, isModal: false),
                     ),
-                    const VerticalDivider(width: 1, color: JastyColors.borderSoft),
+                    VerticalDivider(width: 1, color: colorScheme.outlineVariant),
                     Expanded(
                       child: Center(
                         child: ConstrainedBox(
@@ -156,8 +159,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
                   children: [
                     NavigationRail(
                       selectedIndex: state.navIndex,
-                      backgroundColor: Colors.white,
-                      indicatorColor: JastyColors.orangeSoft,
+                      backgroundColor: colorScheme.surface,
+                      indicatorColor: colorScheme.primaryContainer,
                       labelType: NavigationRailLabelType.all,
                       onDestinationSelected: (idx) => _onSelectDestination(idx),
                       leading: Column(
@@ -165,14 +168,14 @@ class _MainShellScreenState extends State<MainShellScreen> {
                           const SizedBox(height: 12),
                           IconButton(
                             tooltip: 'Buka Menu Lengkap',
-                            icon: const Icon(Icons.menu_rounded, color: JastyColors.textDark),
+                            icon: Icon(Icons.menu_rounded, color: colorScheme.onSurface),
                             onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                           ),
                           const SizedBox(height: 8),
                           FloatingActionButton.small(
                             heroTag: 'rail_chatbot_btn',
-                            backgroundColor: JastyColors.orangePrimary,
-                            foregroundColor: Colors.white,
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
                             tooltip: 'Tanya Asisten JASTY',
                             onPressed: () => Navigator.push(
                               context,
@@ -186,8 +189,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
                       destinations: _destinations
                           .map(
                             (d) => NavigationRailDestination(
-                              icon: Icon(d.icon, color: JastyColors.textMuted),
-                              selectedIcon: Icon(d.selectedIcon, color: JastyColors.orangeDark),
+                              icon: Icon(d.icon, color: colorScheme.onSurfaceVariant),
+                              selectedIcon: Icon(d.selectedIcon, color: colorScheme.onPrimaryContainer),
                               label: Text(
                                 d.label,
                                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
@@ -196,7 +199,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                           )
                           .toList(),
                     ),
-                    const VerticalDivider(width: 1, color: JastyColors.borderSoft),
+                    VerticalDivider(width: 1, color: colorScheme.outlineVariant),
                     Expanded(
                       child: IndexedStack(index: state.navIndex, children: pages),
                     ),
@@ -218,14 +221,14 @@ class _MainShellScreenState extends State<MainShellScreen> {
                   icon: const Icon(Icons.menu_rounded),
                   onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                 ),
-                title: const Row(
+                title: Row(
                   children: [
                     Text(
                       'JASTY',
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
-                        color: JastyColors.orangePrimary,
+                        color: colorScheme.primary,
                       ),
                     ),
                   ],
@@ -234,14 +237,14 @@ class _MainShellScreenState extends State<MainShellScreen> {
               body: IndexedStack(index: state.navIndex, children: pages),
               bottomNavigationBar: NavigationBar(
                 selectedIndex: state.navIndex,
-                backgroundColor: Colors.white,
-                indicatorColor: JastyColors.orangeSoft,
+                backgroundColor: colorScheme.surfaceContainerLow,
+                indicatorColor: colorScheme.primaryContainer,
                 onDestinationSelected: (idx) => _onSelectDestination(idx),
                 destinations: _destinations
                     .map(
                       (d) => NavigationDestination(
-                        icon: Icon(d.icon, color: JastyColors.textMuted),
-                        selectedIcon: Icon(d.selectedIcon, color: JastyColors.orangeDark),
+                        icon: Icon(d.icon, color: colorScheme.onSurfaceVariant),
+                        selectedIcon: Icon(d.selectedIcon, color: colorScheme.onPrimaryContainer),
                         label: d.label,
                       ),
                     )

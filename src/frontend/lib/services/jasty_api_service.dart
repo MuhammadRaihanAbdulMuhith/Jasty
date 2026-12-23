@@ -12,6 +12,70 @@ import '../models/user_model.dart';
 class JastyApiService {
   static const String _tokenKey = 'jasty_auth_token';
   static const String _userKey = 'jasty_auth_user';
+  static const String _antreanAktifPrefix = 'jasty_antrean_aktif_';
+  static const String _riwayatAntreanPrefix = 'jasty_riwayat_antrean_';
+
+  String _antreanAccountKey(UserModel user) {
+    final email = user.email.trim().toLowerCase();
+    return user.id > 0 ? 'id_${user.id}' : 'email_$email';
+  }
+
+  /// Menyimpan data antrean aktif & riwayat ke penyimpanan lokal per akun.
+  /// Di Flutter Web, SharedPreferences otomatis tersimpan di localStorage browser.
+  Future<void> saveLocalAntrean({
+    required UserModel user,
+    required AntreanModel? aktif,
+    required List<AntreanModel> riwayat,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final accountKey = _antreanAccountKey(user);
+
+    if (aktif != null) {
+      await prefs.setString(
+        '$_antreanAktifPrefix$accountKey',
+        jsonEncode(aktif.toJson()),
+      );
+    } else {
+      await prefs.remove('$_antreanAktifPrefix$accountKey');
+    }
+
+    await prefs.setString(
+      '$_riwayatAntreanPrefix$accountKey',
+      jsonEncode(riwayat.map((item) => item.toJson()).toList()),
+    );
+  }
+
+  /// Membaca antrean aktif & riwayat yang tersimpan di penyimpanan lokal untuk akun [user].
+  Future<({AntreanModel? aktif, List<AntreanModel> riwayat})> getLocalAntrean(
+    UserModel user,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final accountKey = _antreanAccountKey(user);
+
+    AntreanModel? aktif;
+    final rawAktif = prefs.getString('$_antreanAktifPrefix$accountKey');
+    if (rawAktif != null && rawAktif.isNotEmpty) {
+      final decoded = jsonDecode(rawAktif);
+      if (decoded is Map) {
+        aktif = AntreanModel.fromJson(decoded.cast<String, dynamic>());
+      }
+    }
+
+    final riwayat = <AntreanModel>[];
+    final rawRiwayat = prefs.getString('$_riwayatAntreanPrefix$accountKey');
+    if (rawRiwayat != null && rawRiwayat.isNotEmpty) {
+      final decoded = jsonDecode(rawRiwayat);
+      if (decoded is List) {
+        for (final item in decoded) {
+          if (item is Map) {
+            riwayat.add(AntreanModel.fromJson(item.cast<String, dynamic>()));
+          }
+        }
+      }
+    }
+
+    return (aktif: aktif, riwayat: riwayat);
+  }
 
   Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
@@ -139,7 +203,13 @@ class JastyApiService {
       Uri.parse('${ApiConfig.baseUrl}/antrean'),
       headers: _headers(token: token),
     );
+    if (res.statusCode != 200) {
+      throw Exception('Gagal memuat antrean.');
+    }
     final body = jsonDecode(res.body) as Map;
+    if (body['status'] == false) {
+      throw Exception(body['message']?.toString() ?? 'Gagal memuat antrean.');
+    }
     final aktifMap = body['antrean_aktif'];
     final aktif = aktifMap is Map
         ? AntreanModel.fromJson(aktifMap.cast<String, dynamic>())

@@ -104,11 +104,12 @@ class _KonsultasiViewState extends State<_KonsultasiView>
 
   Future<void> _pilihDokter(DokterModel dokter) async {
     final cubit = context.read<KonsultasiCubit>();
+    final colorScheme = Theme.of(context).colorScheme;
 
     final hasil = await showModalBottomSheet<KonsultasiItem>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(26),
@@ -129,18 +130,21 @@ class _KonsultasiViewState extends State<_KonsultasiView>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return BlocBuilder<KonsultasiCubit, KonsultasiState>(
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: const Color(0xFFFFFAF5),
+          backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFFFFAF5),
+            backgroundColor: theme.scaffoldBackgroundColor,
             elevation: 0,
-            title: const Text(
+            title: Text(
               'Konsultasi Online',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
-                color: JastyColors.textDark,
+                color: colorScheme.onSurface,
               ),
             ),
             actions: [
@@ -150,18 +154,18 @@ class _KonsultasiViewState extends State<_KonsultasiView>
                 icon: Badge(
                   isLabelVisible: state.belumDibacaNotif > 0,
                   label: Text('${state.belumDibacaNotif}'),
-                  child: const Icon(
+                  child: Icon(
                     Icons.notifications_none_rounded,
-                    color: JastyColors.orangeDark,
+                    color: colorScheme.primary,
                   ),
                 ),
               ),
             ],
             bottom: TabBar(
               controller: _tab,
-              labelColor: JastyColors.orangeDark,
-              indicatorColor: JastyColors.orangePrimary,
-              unselectedLabelColor: JastyColors.textMuted,
+              labelColor: colorScheme.primary,
+              indicatorColor: colorScheme.primary,
+              unselectedLabelColor: colorScheme.onSurfaceVariant,
               indicatorWeight: 3,
               tabs: const [
                 Tab(text: 'Cari Dokter'),
@@ -241,36 +245,41 @@ class _KonsultasiViewState extends State<_KonsultasiView>
               ),
               const SizedBox(height: 20),
 
-              const Text(
+              Text(
                 'Cari dokter',
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
-                  color: JastyColors.textDark,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 10),
 
               TextField(
                 controller: _cariCtrl,
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 decoration: InputDecoration(
                   hintText: 'Nama dokter atau spesialisasi',
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
                   contentPadding: const EdgeInsets.symmetric(
                     vertical: 14,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(
-                      color: JastyColors.borderSoft,
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(
-                      color: JastyColors.borderSoft,
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
                 ),
@@ -369,21 +378,22 @@ class _KonsultasiViewState extends State<_KonsultasiView>
     bool aktif,
     VoidCallback onTap,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         label: Text(label),
         selected: aktif,
         onSelected: (_) => onTap(),
-        selectedColor: JastyColors.orangeSoft,
-        backgroundColor: Colors.white,
-        side: const BorderSide(
-          color: JastyColors.borderSoft,
+        selectedColor: colorScheme.primaryContainer,
+        backgroundColor: colorScheme.surfaceContainerLow,
+        side: BorderSide(
+          color: aktif ? colorScheme.primary : colorScheme.outlineVariant,
         ),
         labelStyle: TextStyle(
           color: aktif
-              ? JastyColors.orangeDark
-              : JastyColors.textMuted,
+              ? colorScheme.onPrimaryContainer
+              : colorScheme.onSurfaceVariant,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -391,21 +401,26 @@ class _KonsultasiViewState extends State<_KonsultasiView>
   }
 
   Widget _kartuDokter(DokterModel dokter) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: JastyColors.borderSoft,
+          color: colorScheme.outlineVariant,
         ),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.035),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
+          if (!isDark)
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.035),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
         ],
       ),
       child: Column(
@@ -417,12 +432,12 @@ class _KonsultasiViewState extends State<_KonsultasiView>
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(
-                  color: JastyColors.orangeSoft,
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(17),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.medical_services_rounded,
-                  color: JastyColors.orangeDark,
+                  color: colorScheme.onPrimaryContainer,
                   size: 27,
                 ),
               ),
@@ -433,25 +448,25 @@ class _KonsultasiViewState extends State<_KonsultasiView>
                   children: [
                     Text(
                       dokter.nama,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
-                        color: JastyColors.textDark,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       dokter.spesialisasi ?? dokter.namaPoli,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: JastyColors.textMuted,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                     Text(
                       dokter.namaPoli,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: JastyColors.orangeDark,
+                        color: colorScheme.primary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -463,19 +478,20 @@ class _KonsultasiViewState extends State<_KonsultasiView>
 
           const SizedBox(height: 16),
 
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.calendar_month_rounded,
                 size: 17,
-                color: JastyColors.orangeDark,
+                color: colorScheme.primary,
               ),
-              SizedBox(width: 7),
+              const SizedBox(width: 7),
               Text(
                 'Jadwal praktik',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ],
@@ -484,11 +500,11 @@ class _KonsultasiViewState extends State<_KonsultasiView>
           const SizedBox(height: 9),
 
           if (dokter.jadwal.isEmpty)
-            const Text(
+            Text(
               'Jadwal belum tersedia.',
               style: TextStyle(
                 fontSize: 12,
-                color: JastyColors.textMuted,
+                color: colorScheme.onSurfaceVariant,
               ),
             )
           else
@@ -502,17 +518,20 @@ class _KonsultasiViewState extends State<_KonsultasiView>
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: JastyColors.cardWarm,
+                    color: colorScheme.primaryContainer.withValues(
+                      alpha: isDark ? 0.3 : 0.55,
+                    ),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: JastyColors.borderSoft,
+                      color: colorScheme.outlineVariant,
                     ),
                   ),
                   child: Text(
                     jadwal.label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 );
@@ -536,8 +555,8 @@ class _KonsultasiViewState extends State<_KonsultasiView>
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: JastyColors.orangePrimary,
-                foregroundColor: Colors.white,
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(
                   vertical: 14,
                 ),
@@ -586,6 +605,7 @@ class _KonsultasiViewState extends State<_KonsultasiView>
   }
 
   Widget _kartuRiwayat(KonsultasiItem item) {
+    final colorScheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: () => _bukaChat(item),
       borderRadius: BorderRadius.circular(18),
@@ -593,10 +613,10 @@ class _KonsultasiViewState extends State<_KonsultasiView>
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: JastyColors.borderSoft,
+            color: colorScheme.outlineVariant,
           ),
         ),
         child: Column(
@@ -604,9 +624,9 @@ class _KonsultasiViewState extends State<_KonsultasiView>
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.medical_information_rounded,
-                  color: JastyColors.orangeDark,
+                  color: colorScheme.primary,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
@@ -615,9 +635,9 @@ class _KonsultasiViewState extends State<_KonsultasiView>
                     item.namaDokter.isEmpty
                         ? item.poli
                         : item.namaDokter,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      color: JastyColors.textDark,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -629,8 +649,8 @@ class _KonsultasiViewState extends State<_KonsultasiView>
             const SizedBox(height: 8),
             Text(
               item.poli,
-              style: const TextStyle(
-                color: JastyColors.orangeDark,
+              style: TextStyle(
+                color: colorScheme.primary,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -640,26 +660,27 @@ class _KonsultasiViewState extends State<_KonsultasiView>
               item.keluhan,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.access_time_rounded,
                   size: 14,
-                  color: JastyColors.textMuted,
+                  color: colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
                     item.dibuat,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: JastyColors.textMuted,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -670,13 +691,13 @@ class _KonsultasiViewState extends State<_KonsultasiView>
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFE4E6),
+                      color: colorScheme.errorContainer,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       '${item.belumDibaca} pesan baru',
-                      style: const TextStyle(
-                        color: Color(0xFFBE123C),
+                      style: TextStyle(
+                        color: colorScheme.onErrorContainer,
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                       ),
@@ -691,17 +712,18 @@ class _KonsultasiViewState extends State<_KonsultasiView>
   }
 
   Widget _pesanError(String pesan) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFE4E6),
+        color: colorScheme.errorContainer,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         pesan,
-        style: const TextStyle(
-          color: Color(0xFFBE123C),
+        style: TextStyle(
+          color: colorScheme.onErrorContainer,
           fontSize: 12,
         ),
       ),
@@ -709,21 +731,22 @@ class _KonsultasiViewState extends State<_KonsultasiView>
   }
 
   Widget _kosong(String pesan) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.medical_services_outlined,
             size: 48,
-            color: JastyColors.borderSoft,
+            color: colorScheme.outlineVariant,
           ),
           const SizedBox(height: 12),
           Text(
             pesan,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: JastyColors.textMuted,
+            style: TextStyle(
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -796,6 +819,9 @@ class _FormKeluhanSheetState
   @override
   Widget build(BuildContext context) {
     final dokter = widget.dokter;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -814,31 +840,32 @@ class _FormKeluhanSheetState
                 width: 42,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Ceritakan Keluhanmu',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 5),
             Text(
               'Konsultasi dengan ${dokter.nama}',
-              style: const TextStyle(
-                color: JastyColors.orangeDark,
+              style: TextStyle(
+                color: colorScheme.primary,
                 fontWeight: FontWeight.w700,
               ),
             ),
             Text(
               dokter.namaPoli,
-              style: const TextStyle(
-                color: JastyColors.textMuted,
+              style: TextStyle(
+                color: colorScheme.onSurfaceVariant,
                 fontSize: 12,
               ),
             ),
@@ -846,16 +873,18 @@ class _FormKeluhanSheetState
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: JastyColors.cardWarm,
+                color: colorScheme.primaryContainer.withValues(
+                  alpha: isDark ? 0.35 : 0.65,
+                ),
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.info_outline_rounded,
-                    color: JastyColors.orangeDark,
+                    color: colorScheme.primary,
                   ),
-                  SizedBox(width: 9),
+                  const SizedBox(width: 9),
                   Expanded(
                     child: Text(
                       'Tuliskan gejala yang dirasakan dan '
@@ -863,6 +892,7 @@ class _FormKeluhanSheetState
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -874,11 +904,13 @@ class _FormKeluhanSheetState
               controller: _ctrl,
               maxLines: 5,
               maxLength: 2000,
+              style: TextStyle(color: colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText:
                     'Contoh: Saya mengalami sakit kepala sejak kemarin...',
+                hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: colorScheme.surfaceContainerHighest,
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
@@ -890,8 +922,8 @@ class _FormKeluhanSheetState
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
                   _error!,
-                  style: const TextStyle(
-                    color: Colors.red,
+                  style: TextStyle(
+                    color: colorScheme.error,
                     fontSize: 12,
                   ),
                 ),
@@ -899,8 +931,8 @@ class _FormKeluhanSheetState
             ElevatedButton(
               onPressed: _kirim ? null : _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: JastyColors.orangePrimary,
-                foregroundColor: Colors.white,
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(
                   vertical: 15,
                 ),
@@ -909,12 +941,12 @@ class _FormKeluhanSheetState
                 ),
               ),
               child: _kirim
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: colorScheme.onPrimary,
                       ),
                     )
                   : const Text(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/jasty_cubit.dart';
 import '../theme/jasty_theme.dart';
 import '../widgets/status_badge.dart';
+import '../widgets/theme_toggle_button.dart';
 import 'chatbot_screen.dart';
 import 'konsultasi_screen.dart';
 import 'info_tab.dart';
@@ -109,9 +110,13 @@ const List<_BeritaKesehatan> _semuaBeritaKesehatan = [
 ];
 
 void _showBeritaDetailSheet(BuildContext context, _BeritaKesehatan berita) {
+  final theme = Theme.of(context);
+  final colorScheme = theme.colorScheme;
+  final isDark = theme.brightness == Brightness.dark;
+
   showModalBottomSheet(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: colorScheme.surfaceContainerLow,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -127,7 +132,7 @@ void _showBeritaDetailSheet(BuildContext context, _BeritaKesehatan berita) {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: JastyColors.borderSoft,
+                color: colorScheme.outlineVariant,
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
@@ -142,10 +147,12 @@ void _showBeritaDetailSheet(BuildContext context, _BeritaKesehatan berita) {
                 berita.imageUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
-                  color: JastyColors.cardWarm,
+                  color: colorScheme.primaryContainer.withValues(
+                    alpha: isDark ? 0.35 : 0.6,
+                  ),
                   child: Icon(
                     berita.icon,
-                    color: JastyColors.orangePrimary,
+                    color: colorScheme.primary,
                     size: 42,
                   ),
                 ),
@@ -161,24 +168,24 @@ void _showBeritaDetailSheet(BuildContext context, _BeritaKesehatan berita) {
                   vertical: 3,
                 ),
                 decoration: BoxDecoration(
-                  color: JastyColors.orangeSoft,
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   berita.kategori,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: JastyColors.orangeDark,
+                    color: colorScheme.onPrimaryContainer,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 berita.tanggal,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: JastyColors.textMuted,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -186,19 +193,19 @@ void _showBeritaDetailSheet(BuildContext context, _BeritaKesehatan berita) {
           const SizedBox(height: 10),
           Text(
             berita.judul,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: JastyColors.textDark,
+              color: colorScheme.onSurface,
               height: 1.3,
             ),
           ),
           const SizedBox(height: 10),
           Text(
             berita.isiLengkap,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
-              color: JastyColors.textDark,
+              color: colorScheme.onSurface,
               height: 1.55,
             ),
           ),
@@ -208,8 +215,8 @@ void _showBeritaDetailSheet(BuildContext context, _BeritaKesehatan berita) {
             child: ElevatedButton(
               onPressed: () => Navigator.pop(ctx),
               style: ElevatedButton.styleFrom(
-                backgroundColor: JastyColors.orangePrimary,
-                foregroundColor: Colors.white,
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -249,13 +256,18 @@ class _HomeTabState extends State<HomeTab> {
 
   @override
   Widget build(BuildContext context) {
+    // Mengambil skema warna aktif dari Theme.of(context) agar seluruh teks,
+    // kartu, ikon, dan border otomatis menyesuaikan Bright Mode / Dark Mode.
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return BlocBuilder<JastyCubit, JastyState>(
       builder: (context, state) {
         final antrean = state.antreanAktif;
 
         return SafeArea(
           child: RefreshIndicator(
-            color: JastyColors.orangePrimary,
+            color: colorScheme.primary,
             onRefresh: () => context.read<JastyCubit>().refreshDashboardData(),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -269,36 +281,45 @@ class _HomeTabState extends State<HomeTab> {
                         children: [
                           Text(
                             'Halo, ${state.user?.name ?? 'Budi Santoso'}!',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: JastyColors.textDark,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
+                          Text(
                             'Apa yang bisa kami bantu hari ini?',
                             style: TextStyle(
                               fontSize: 13,
-                              color: JastyColors.textMuted,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Asisten Chatbot JASTY',
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ChatbotScreen(),
+                    // Tombol ThemeToggleButton (Bright/Dark Mode) diletakkan tepat
+                    // di sebelah tombol Asisten Chatbot JASTY sesuai permintaan.
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const ThemeToggleButton(),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          tooltip: 'Asisten Chatbot JASTY',
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ChatbotScreen(),
+                            ),
+                          ),
+                          style: IconButton.styleFrom(
+                            backgroundColor: colorScheme.primaryContainer,
+                            foregroundColor: colorScheme.onPrimaryContainer,
+                          ),
+                          icon: const Icon(Icons.support_agent_rounded),
                         ),
-                      ),
-                      style: IconButton.styleFrom(
-                        backgroundColor: JastyColors.orangeSoft,
-                        foregroundColor: JastyColors.orangeDark,
-                      ),
-                      icon: const Icon(Icons.support_agent_rounded),
+                      ],
                     ),
                   ],
                 ),
@@ -496,14 +517,14 @@ class _HomeTabState extends State<HomeTab> {
                 ),
 
                 // LAYANAN UNTUK ANDA (INFORMASI LAYANAN, EDUKASI KESEHATAN, RIWAYAT ANTREAN, RIWAYAT KONSULTASI)
-                const Padding(
-                  padding: EdgeInsets.only(top: 20, bottom: 12),
+                Padding(
+                  padding: const EdgeInsets.only(top: 20, bottom: 12),
                   child: Text(
                     'Layanan Untuk Anda',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: JastyColors.textDark,
+                      color: colorScheme.onSurface,
                       height: 1.3,
                     ),
                     maxLines: 1,
@@ -583,7 +604,7 @@ class _HomeTabState extends State<HomeTab> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -592,18 +613,18 @@ class _HomeTabState extends State<HomeTab> {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: JastyColors.textDark,
+                                color: colorScheme.onSurface,
                                 height: 1.3,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
                               'Geser untuk melihat kabar terbaru Puskesmas',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: JastyColors.textMuted,
+                                color: colorScheme.onSurfaceVariant,
                                 height: 1.4,
                               ),
                               maxLines: 2,
@@ -619,12 +640,12 @@ class _HomeTabState extends State<HomeTab> {
                             builder: (_) => const _SemuaBeritaKesehatanScreen(),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Info Lainnya',
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: JastyColors.orangeDark,
+                            color: colorScheme.primary,
                           ),
                         ),
                       ),
@@ -667,8 +688,8 @@ class _HomeTabState extends State<HomeTab> {
                       height: 6,
                       decoration: BoxDecoration(
                         color: isActive
-                            ? JastyColors.orangePrimary
-                            : JastyColors.borderSoft,
+                            ? colorScheme.primary
+                            : colorScheme.outlineVariant,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     );
@@ -687,21 +708,26 @@ class _HomeTabState extends State<HomeTab> {
     required String title,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: JastyColors.borderSoft),
+          border: Border.all(color: colorScheme.outlineVariant),
           boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
+            if (!isDark)
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
           ],
         ),
         child: Row(
@@ -710,10 +736,12 @@ class _HomeTabState extends State<HomeTab> {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: JastyColors.cardWarm,
+                color: colorScheme.primaryContainer.withValues(
+                  alpha: isDark ? 0.38 : 0.65,
+                ),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: JastyColors.orangeDark, size: 22),
+              child: Icon(icon, color: colorScheme.primary, size: 22),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -721,18 +749,18 @@ class _HomeTabState extends State<HomeTab> {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: JastyColors.textDark,
+                  color: colorScheme.onSurface,
                   height: 1.25,
                 ),
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: JastyColors.textMuted,
+              color: colorScheme.onSurfaceVariant,
               size: 18,
             ),
           ],
@@ -742,15 +770,19 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   Widget _slideBeritaCard(BuildContext context, _BeritaKesehatan berita) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return InkWell(
       onTap: () => _showBeritaDetailSheet(context, berita),
       borderRadius: BorderRadius.circular(20),
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: JastyColors.borderSoft),
+          border: Border.all(color: colorScheme.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -765,24 +797,26 @@ class _HomeTabState extends State<HomeTab> {
                     berita.imageUrl,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
-                      color: JastyColors.cardWarm,
+                      color: colorScheme.primaryContainer.withValues(
+                        alpha: isDark ? 0.35 : 0.6,
+                      ),
                       child: Icon(
                         berita.icon,
-                        color: JastyColors.orangePrimary,
+                        color: colorScheme.primary,
                         size: 38,
                       ),
                     ),
                     loadingBuilder: (context, child, progress) {
                       if (progress == null) return child;
                       return Container(
-                        color: JastyColors.cardWarm,
-                        child: const Center(
+                        color: colorScheme.surfaceContainerHighest,
+                        child: Center(
                           child: SizedBox(
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.2,
-                              color: JastyColors.orangePrimary,
+                              color: colorScheme.primary,
                             ),
                           ),
                         ),
@@ -798,15 +832,15 @@ class _HomeTabState extends State<HomeTab> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.94),
+                        color: colorScheme.surface.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         berita.kategori,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
-                          color: JastyColors.orangeDark,
+                          color: colorScheme.primary,
                         ),
                       ),
                     ),
@@ -822,9 +856,9 @@ class _HomeTabState extends State<HomeTab> {
                   children: [
                     Text(
                       berita.tanggal,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: JastyColors.textMuted,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -832,10 +866,10 @@ class _HomeTabState extends State<HomeTab> {
                       berita.judul,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
-                        color: JastyColors.textDark,
+                        color: colorScheme.onSurface,
                         height: 1.25,
                       ),
                     ),
@@ -844,9 +878,9 @@ class _HomeTabState extends State<HomeTab> {
                       berita.ringkasan,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: JastyColors.textMuted,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -866,20 +900,24 @@ class _SemuaBeritaKesehatanScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: JastyColors.bgCream,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         surfaceTintColor: Colors.transparent,
-        title: const Text(
+        title: Text(
           'Berita Kesehatan Lainnya',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: JastyColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
-        iconTheme: const IconThemeData(color: JastyColors.textDark),
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
       ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -893,9 +931,9 @@ class _SemuaBeritaKesehatanScreen extends StatelessWidget {
             child: Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: JastyColors.borderSoft),
+                border: Border.all(color: colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -910,10 +948,12 @@ class _SemuaBeritaKesehatanScreen extends StatelessWidget {
                           berita.imageUrl,
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Container(
-                            color: JastyColors.cardWarm,
+                            color: colorScheme.primaryContainer.withValues(
+                              alpha: isDark ? 0.35 : 0.6,
+                            ),
                             child: Icon(
                               berita.icon,
-                              color: JastyColors.orangePrimary,
+                              color: colorScheme.primary,
                               size: 42,
                             ),
                           ),
@@ -927,15 +967,15 @@ class _SemuaBeritaKesehatanScreen extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.94),
+                              color: colorScheme.surface.withValues(alpha: 0.92),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               berita.kategori,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
-                                color: JastyColors.orangeDark,
+                                color: colorScheme.primary,
                               ),
                             ),
                           ),
@@ -950,18 +990,18 @@ class _SemuaBeritaKesehatanScreen extends StatelessWidget {
                       children: [
                         Text(
                           berita.tanggal,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
-                            color: JastyColors.textMuted,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           berita.judul,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w800,
-                            color: JastyColors.textDark,
+                            color: colorScheme.onSurface,
                             height: 1.3,
                           ),
                         ),
@@ -970,9 +1010,9 @@ class _SemuaBeritaKesehatanScreen extends StatelessWidget {
                           berita.ringkasan,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
-                            color: JastyColors.textMuted,
+                            color: colorScheme.onSurfaceVariant,
                             height: 1.4,
                           ),
                         ),
@@ -995,6 +1035,10 @@ class _EdukasiKesehatanScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     const daftarEdukasi = [
       (
         kategori: 'Pencegahan Penyakit',
@@ -1027,19 +1071,19 @@ class _EdukasiKesehatanScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: JastyColors.bgCream,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         surfaceTintColor: Colors.transparent,
-        title: const Text(
+        title: Text(
           'Edukasi Kesehatan',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: JastyColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
-        iconTheme: const IconThemeData(color: JastyColors.textDark),
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
       ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -1050,9 +1094,9 @@ class _EdukasiKesehatanScreen extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: JastyColors.borderSoft),
+              border: Border.all(color: colorScheme.outlineVariant),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1061,12 +1105,14 @@ class _EdukasiKesehatanScreen extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: JastyColors.cardWarm,
+                    color: colorScheme.primaryContainer.withValues(
+                      alpha: isDark ? 0.35 : 0.65,
+                    ),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     item.icon,
-                    color: JastyColors.orangeDark,
+                    color: colorScheme.primary,
                     size: 22,
                   ),
                 ),
@@ -1081,34 +1127,34 @@ class _EdukasiKesehatanScreen extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: JastyColors.orangeSoft,
+                          color: colorScheme.primaryContainer,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           item.kategori,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
-                            color: JastyColors.orangeDark,
+                            color: colorScheme.onPrimaryContainer,
                           ),
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         item.judul,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
-                          color: JastyColors.textDark,
+                          color: colorScheme.onSurface,
                           height: 1.3,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         item.ringkasan,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
-                          color: JastyColors.textMuted,
+                          color: colorScheme.onSurfaceVariant,
                           height: 1.45,
                         ),
                       ),
@@ -1130,20 +1176,23 @@ class _RiwayatAntreanScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: JastyColors.bgCream,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         surfaceTintColor: Colors.transparent,
-        title: const Text(
+        title: Text(
           'Riwayat Antrean',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: JastyColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
-        iconTheme: const IconThemeData(color: JastyColors.textDark),
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
       ),
       body: BlocBuilder<JastyCubit, JastyState>(
         builder: (context, state) {
@@ -1160,31 +1209,31 @@ class _RiwayatAntreanScreen extends StatelessWidget {
                       width: 60,
                       height: 60,
                       decoration: BoxDecoration(
-                        color: JastyColors.orangeSoft,
+                        color: colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.confirmation_number_outlined,
-                        color: JastyColors.orangeDark,
+                        color: colorScheme.onPrimaryContainer,
                         size: 30,
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       'Belum Ada Riwayat Antrean',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: JastyColors.textDark,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Catatan nomor antrean dan riwayat kunjungan poli Anda akan tampil di sini.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
-                        color: JastyColors.textMuted,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -1194,7 +1243,7 @@ class _RiwayatAntreanScreen extends StatelessWidget {
           }
 
           return RefreshIndicator(
-            color: JastyColors.orangePrimary,
+            color: colorScheme.primary,
             onRefresh: () => context.read<JastyCubit>().refreshDashboardData(),
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -1205,9 +1254,9 @@ class _RiwayatAntreanScreen extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: JastyColors.borderSoft),
+                    border: Border.all(color: colorScheme.outlineVariant),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1217,10 +1266,10 @@ class _RiwayatAntreanScreen extends StatelessWidget {
                         children: [
                           Text(
                             'No. ${item.nomorAntrean}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: JastyColors.orangePrimary,
+                              color: colorScheme.primary,
                             ),
                           ),
                           StatusBadge(status: item.statusKehadiran),
@@ -1229,18 +1278,18 @@ class _RiwayatAntreanScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         '${item.puskesmas} • Poli ${item.poli}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
-                          color: JastyColors.textDark,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Tanggal Kunjungan: ${item.tanggalKunjungan}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: JastyColors.textMuted,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],

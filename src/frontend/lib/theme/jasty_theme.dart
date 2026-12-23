@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
+import 'app_theme.dart';
 
+/// Palet warna identitas brand JASTY.
+///
+/// Catatan (Modul 6):
+/// Untuk warna yang harus berubah antara Bright Mode dan Dark Mode
+/// (misalnya latar halaman, latar kartu, warna teks utama/sekunder, dan border),
+/// gunakan `Theme.of(context).colorScheme` dan `Theme.of(context).scaffoldBackgroundColor`
+/// daripada menuliskan konstanta warna statis secara langsung.
 class JastyColors {
   static const Color bgCream = Color(0xFFFFFDF9);
   static const Color cardWarm = Color(0xFFFFF7ED);
@@ -13,19 +21,5 @@ class JastyColors {
   static const Color greenBg = Color(0xFFDCFCE7);
 }
 
-ThemeData buildJastyTheme() {
-  return ThemeData(
-    useMaterial3: true,
-    scaffoldBackgroundColor: JastyColors.bgCream,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: JastyColors.orangePrimary,
-      primary: JastyColors.orangePrimary,
-      surface: JastyColors.bgCream,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: JastyColors.bgCream,
-      foregroundColor: JastyColors.textDark,
-      elevation: 0,
-    ),
-  );
-}
+/// Fungsi pembantu untuk mengambil tema terang default dari [AppTheme].
+ThemeData buildJastyTheme() => AppTheme.lightTheme;

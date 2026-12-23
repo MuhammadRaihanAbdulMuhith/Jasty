@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubits/konsultasi_cubit.dart';
 import '../models/konsultasi_online_model.dart';
-import '../theme/jasty_theme.dart';
 import 'konsultasi_chat_screen.dart';
 
 class NotifikasiKonsultasiScreen extends StatelessWidget {
@@ -41,18 +40,21 @@ class NotifikasiKonsultasiScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return BlocBuilder<KonsultasiCubit, KonsultasiState>(
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: const Color(0xFFFFFAF5),
+          backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFFFFAF5),
+            backgroundColor: theme.scaffoldBackgroundColor,
             elevation: 0,
-            title: const Text(
+            title: Text(
               'Notifikasi',
               style: TextStyle(
                 fontWeight: FontWeight.w900,
-                color: JastyColors.textDark,
+                color: colorScheme.onSurface,
               ),
             ),
             actions: [
@@ -64,10 +66,10 @@ class NotifikasiKonsultasiScreen extends StatelessWidget {
                             .read<KonsultasiCubit>()
                             .bacaSemuaNotifikasi();
                       },
-                child: const Text(
+                child: Text(
                   'Tandai dibaca',
                   style: TextStyle(
-                    color: JastyColors.orangeDark,
+                    color: colorScheme.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -80,20 +82,20 @@ class NotifikasiKonsultasiScreen extends StatelessWidget {
                 maxWidth: 640,
               ),
               child: state.notifikasiList.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.notifications_none_rounded,
                             size: 55,
-                            color: JastyColors.borderSoft,
+                            color: colorScheme.outlineVariant,
                           ),
-                          SizedBox(height: 12),
+                          const SizedBox(height: 12),
                           Text(
                             'Belum ada notifikasi.',
                             style: TextStyle(
-                              color: JastyColors.textMuted,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -125,6 +127,10 @@ class NotifikasiKonsultasiScreen extends StatelessWidget {
     BuildContext context,
     NotifikasiModel item,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return InkWell(
       onTap: () => _buka(context, item),
       borderRadius: BorderRadius.circular(17),
@@ -132,11 +138,13 @@ class NotifikasiKonsultasiScreen extends StatelessWidget {
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
           color: item.dibaca
-              ? Colors.white
-              : JastyColors.cardWarm,
+              ? colorScheme.surfaceContainerLow
+              : colorScheme.primaryContainer.withValues(
+                  alpha: isDark ? 0.28 : 0.55,
+                ),
           borderRadius: BorderRadius.circular(17),
           border: Border.all(
-            color: JastyColors.borderSoft,
+            color: colorScheme.outlineVariant,
           ),
         ),
         child: Row(
@@ -146,14 +154,14 @@ class NotifikasiKonsultasiScreen extends StatelessWidget {
               width: 43,
               height: 43,
               decoration: BoxDecoration(
-                color: JastyColors.orangeSoft,
+                color: colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
                 item.dibaca
                     ? Icons.notifications_none_rounded
                     : Icons.notifications_active_rounded,
-                color: JastyColors.orangeDark,
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
             const SizedBox(width: 12),
@@ -163,26 +171,27 @@ class NotifikasiKonsultasiScreen extends StatelessWidget {
                 children: [
                   Text(
                     item.judul,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 13,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 5),
                   Text(
                     item.isi,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 1.4,
-                      color: JastyColors.textDark,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 7),
                   Text(
                     item.waktu,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
-                      color: JastyColors.textMuted,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -193,8 +202,8 @@ class NotifikasiKonsultasiScreen extends StatelessWidget {
                 width: 8,
                 height: 8,
                 margin: const EdgeInsets.only(top: 5),
-                decoration: const BoxDecoration(
-                  color: JastyColors.orangePrimary,
+                decoration: BoxDecoration(
+                  color: colorScheme.primary,
                   shape: BoxShape.circle,
                 ),
               ),

@@ -42,20 +42,28 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: JastyColors.bgCream,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Asisten Informasi JASTY',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: colorScheme.onSurface,
+              ),
             ),
-            Text(
+            const Text(
               'Online',
               style: TextStyle(
                 fontSize: 11,
@@ -90,9 +98,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: colorScheme.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: JastyColors.borderSoft),
+                            border: Border.all(color: colorScheme.outlineVariant),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -102,15 +110,15 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                                 height: 14,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: JastyColors.orangePrimary,
+                                  color: colorScheme.primary,
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              const Text(
+                              Text(
                                 'Asisten sedang mengetik...',
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  color: JastyColors.textMuted,
+                                  color: colorScheme.onSurfaceVariant,
                                   fontStyle: FontStyle.italic,
                                 ),
                               ),
@@ -122,6 +130,17 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
                     final m = state.messages[index];
                     final isFallback = !m.isUser && m.statusRespon == 'FALLBACK';
+                    final bubbleBg = m.isUser
+                        ? colorScheme.primaryContainer.withValues(
+                            alpha: isDark ? 0.55 : 0.75,
+                          )
+                        : colorScheme.surfaceContainerLow;
+                    final bubbleBorder = m.isUser
+                        ? colorScheme.primary.withValues(alpha: 0.35)
+                        : colorScheme.outlineVariant;
+                    final bubbleFg = m.isUser
+                        ? colorScheme.onPrimaryContainer
+                        : colorScheme.onSurface;
 
                     return Align(
                       alignment: m.isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -131,11 +150,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
-                            color: m.isUser ? JastyColors.cardWarm : Colors.white,
+                            color: bubbleBg,
                             borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: m.isUser ? JastyColors.orangeSoft : JastyColors.borderSoft,
-                            ),
+                            border: Border.all(color: bubbleBorder),
                           ),
                           child: isFallback
                               ? Column(
@@ -144,8 +161,8 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                                   children: [
                                     Text(
                                       m.text,
-                                      style: const TextStyle(
-                                        color: JastyColors.textDark,
+                                      style: TextStyle(
+                                        color: bubbleFg,
                                         fontSize: 13.5,
                                         height: 1.45,
                                       ),
@@ -172,8 +189,8 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                                           ),
                                         ),
                                         style: OutlinedButton.styleFrom(
-                                          foregroundColor: JastyColors.orangeDark,
-                                          side: const BorderSide(color: JastyColors.borderSoft),
+                                          foregroundColor: colorScheme.primary,
+                                          side: BorderSide(color: colorScheme.outlineVariant),
                                           padding: const EdgeInsets.symmetric(vertical: 10),
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(12),
@@ -186,9 +203,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                                       alignment: Alignment.centerRight,
                                       child: Text(
                                         m.waktu,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10,
-                                          color: JastyColors.textMuted,
+                                          color: colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ),
@@ -201,8 +218,8 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                                     children: [
                                       Text(
                                         m.text,
-                                        style: const TextStyle(
-                                          color: JastyColors.textDark,
+                                        style: TextStyle(
+                                          color: bubbleFg,
                                           fontSize: 13.5,
                                           height: 1.45,
                                         ),
@@ -212,9 +229,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                                         alignment: Alignment.centerRight,
                                         child: Text(
                                           m.waktu,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 10,
-                                            color: JastyColors.textMuted,
+                                            color: colorScheme.onSurfaceVariant,
                                           ),
                                         ),
                                       ),
@@ -241,16 +258,18 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                   child: ActionChip(
                     label: Text(
                       chip,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: JastyColors.textDark,
+                        color: colorScheme.onSurface,
                       ),
                     ),
-                    backgroundColor: JastyColors.cardWarm,
+                    backgroundColor: colorScheme.primaryContainer.withValues(
+                      alpha: isDark ? 0.35 : 0.6,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
-                      side: const BorderSide(color: JastyColors.borderSoft),
+                      side: BorderSide(color: colorScheme.outlineVariant),
                     ),
                     onPressed: () => _send(chip),
                   ),
@@ -262,9 +281,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           // INPUT BAR
           Container(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: JastyColors.borderSoft)),
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
             ),
             child: Row(
               children: [
@@ -272,19 +291,20 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                   child: TextField(
                     controller: _msgCtrl,
                     onSubmitted: (_) => _send(),
+                    style: TextStyle(color: colorScheme.onSurface),
                     decoration: InputDecoration(
                       hintText: 'Tulis pertanyaan layanan...',
-                      hintStyle: const TextStyle(fontSize: 13, color: JastyColors.textMuted),
+                      hintStyle: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
                       filled: true,
-                      fillColor: JastyColors.bgCream,
+                      fillColor: colorScheme.surfaceContainerLow,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: JastyColors.borderSoft),
+                        borderSide: BorderSide(color: colorScheme.outlineVariant),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: JastyColors.orangePrimary, width: 1.5),
+                        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
                       ),
                     ),
                   ),
@@ -296,8 +316,8 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                       onPressed: state.isSendingChat ? null : () => _send(),
                       icon: const Icon(Icons.send_rounded),
                       style: IconButton.styleFrom(
-                        backgroundColor: JastyColors.orangePrimary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
                         padding: const EdgeInsets.all(12),
                       ),
                     );

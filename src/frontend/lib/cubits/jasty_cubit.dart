@@ -80,14 +80,35 @@ class JastyCubit extends Cubit<JastyState> {
     try {
       final token = await _api.getToken();
       final savedUser = await _api.getSavedUser();
-      final kb = await _api.fetchKnowledge();
 
       if (token != null && savedUser != null) {
+        // Jika akun pasien sudah login sebelumnya, muat dulu antrean dari
+        // penyimpanan lokal agar nomor antrean tetap tampil saat web dibuka ulang.
+        if (savedUser.role == 'pasien') {
+          final localAntrean = await _api.getLocalAntrean(savedUser);
+          final localCard = localAntrean.aktif ??
+              (localAntrean.riwayat.isNotEmpty ? localAntrean.riwayat.first : null);
+          emit(state.copyWith(
+            user: savedUser,
+            antreanAktif: localCard,
+            clearAntreanAktif: localCard == null,
+            riwayatAntrean: localAntrean.riwayat,
+          ));
+        } else {
+          emit(state.copyWith(user: savedUser));
+        }
+
+        List<KnowledgeModel>? kb;
+        try {
+          kb = await _api.fetchKnowledge();
+        } catch (_) {}
+
         await refreshDashboardData(
           user: savedUser,
           kb: kb,
         );
       } else {
+        final kb = await _api.fetchKnowledge();
         emit(state.copyWith(
           isLoading: false,
           knowledgeList: kb,
@@ -106,9 +127,13 @@ class JastyCubit extends Cubit<JastyState> {
     List<KnowledgeModel>? kb,
   }) async {
     try {
-      final knowledge = kb ?? await _api.fetchKnowledge();
-
       final activeUser = user ?? state.user;
+      List<KnowledgeModel> knowledge = kb ?? state.knowledgeList;
+      if (kb == null) {
+        try {
+          knowledge = await _api.fetchKnowledge();
+        } catch (_) {}
+      }
 
       // Endpoint antrean dan konsultasi yang tersedia
       // saat ini merupakan endpoint khusus pasien.
@@ -117,19 +142,35 @@ class JastyCubit extends Cubit<JastyState> {
 
       final isPatient = activeUser?.role == 'pasien';
 
-      final antreanRes = isPatient
-          ? await _api.fetchAntrean()
-          : null;
+      List<AntreanModel> riwayatList = isPatient ? state.riwayatAntrean : const <AntreanModel>[];
+      AntreanModel? antreanUntukCard = isPatient ? state.antreanAktif : null;
 
-      final konsulRes = isPatient
-          ? await _api.fetchKonsultasi()
-          : null;
+      if (isPatient && activeUser != null) {
+        try {
+          final antreanRes = await _api.fetchAntrean();
+          riwayatList = antreanRes.riwayat;
+          antreanUntukCard = antreanRes.aktif;
 
-      final riwayatList = antreanRes?.riwayat ?? const <AntreanModel>[];
-      AntreanModel? antreanUntukCard = antreanRes?.aktif;
+          if (antreanUntukCard == null && riwayatList.isNotEmpty) {
+            antreanUntukCard = riwayatList.first;
+          }
 
-      if (antreanUntukCard == null && riwayatList.isNotEmpty) {
-        antreanUntukCard = riwayatList.first;
+          // Simpan data terbaru dari server ke penyimpanan lokal akun ini.
+          await _api.saveLocalAntrean(
+            user: activeUser,
+            aktif: antreanRes.aktif,
+            riwayat: riwayatList,
+          );
+        } catch (_) {
+          // Jika server gagal diakses (misalnya offline), pertahankan data antrean lokal.
+        }
+      }
+
+      List<KonsultasiModel> konsulRes = isPatient ? state.konsultasiList : const <KonsultasiModel>[];
+      if (isPatient) {
+        try {
+          konsulRes = await _api.fetchKonsultasi();
+        } catch (_) {}
       }
 
       final initialMessages = state.messages.isEmpty
@@ -146,12 +187,12 @@ class JastyCubit extends Cubit<JastyState> {
 
       emit(state.copyWith(
         isLoading: false,
-        user: user ?? state.user,
+        user: activeUser,
         knowledgeList: knowledge,
         antreanAktif: antreanUntukCard,
         clearAntreanAktif: antreanUntukCard == null,
         riwayatAntrean: riwayatList,
-        konsultasiList: konsulRes ?? const [],
+        konsultasiList: konsulRes,
         messages: initialMessages,
       ));
     } catch (e) {
@@ -177,6 +218,19 @@ class JastyCubit extends Cubit<JastyState> {
       final user = UserModel.fromJson(
         (res['user'] as Map).cast<String, dynamic>(),
       );
+
+      // Muat dulu cache antrean lokal akun ini sebelum sinkronisasi server.
+      if (user.role == 'pasien') {
+        final localAntrean = await _api.getLocalAntrean(user);
+        final localCard = localAntrean.aktif ??
+            (localAntrean.riwayat.isNotEmpty ? localAntrean.riwayat.first : null);
+        emit(state.copyWith(
+          user: user,
+          antreanAktif: localCard,
+          clearAntreanAktif: localCard == null,
+          riwayatAntrean: localAntrean.riwayat,
+        ));
+      }
 
       await refreshDashboardData(user: user);
 
@@ -353,13 +407,32 @@ class JastyCubit extends Cubit<JastyState> {
     ));
 
     try {
-      await _api.createAntrean(
+      final created = await _api.createAntrean(
         namaPasien: namaPasien,
         puskesmas: puskesmas,
         poli: poli,
         penjamin: penjamin,
         tanggalKunjungan: tanggalKunjungan,
       );
+
+      final updatedRiwayat = [
+        created,
+        ...state.riwayatAntrean.where((item) => item.idAntrean != created.idAntrean),
+      ];
+
+      final activeUser = state.user;
+      if (activeUser != null) {
+        await _api.saveLocalAntrean(
+          user: activeUser,
+          aktif: created,
+          riwayat: updatedRiwayat,
+        );
+      }
+
+      emit(state.copyWith(
+        antreanAktif: created,
+        riwayatAntrean: updatedRiwayat,
+      ));
 
       await refreshDashboardData();
 
@@ -383,6 +456,23 @@ class JastyCubit extends Cubit<JastyState> {
     ));
 
     await _api.cancelAntrean(idAntrean);
+
+    final updatedRiwayat = state.riwayatAntrean
+        .map(
+          (item) => item.idAntrean == idAntrean
+              ? item.copyWith(statusKehadiran: 'Tidak hadir')
+              : item,
+        )
+        .toList();
+
+    final activeUser = state.user;
+    if (activeUser != null) {
+      await _api.saveLocalAntrean(
+        user: activeUser,
+        aktif: null,
+        riwayat: updatedRiwayat,
+      );
+    }
 
     await refreshDashboardData();
   }

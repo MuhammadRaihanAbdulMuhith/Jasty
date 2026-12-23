@@ -173,28 +173,31 @@ class _KonsultasiChatScreenState
   Widget build(BuildContext context) {
     final konsultasi = widget.konsultasi;
     final selesai = _status.toLowerCase() == 'selesai';
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFAF5),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         elevation: 0.5,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               konsultasi.namaDokter,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 15,
-                color: JastyColors.textDark,
+                color: colorScheme.onSurface,
               ),
             ),
             Text(
               konsultasi.poli,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: JastyColors.textMuted,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -218,7 +221,9 @@ class _KonsultasiChatScreenState
               if (konsultasi.kategoriKeluhan != null)
                 Container(
                   width: double.infinity,
-                  color: JastyColors.cardWarm,
+                  color: colorScheme.primaryContainer.withValues(
+                    alpha: isDark ? 0.3 : 0.6,
+                  ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,
@@ -226,9 +231,9 @@ class _KonsultasiChatScreenState
                   child: Text(
                     'Kategori keluhan: '
                     '${konsultasi.kategoriKeluhan}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: JastyColors.textMuted,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -245,26 +250,32 @@ class _KonsultasiChatScreenState
                   ),
                   padding: const EdgeInsets.all(13),
                   decoration: BoxDecoration(
-                    color: JastyColors.greenBg,
+                    color: isDark
+                        ? const Color(0xFF064E3B)
+                        : JastyColors.greenBg,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.verified_rounded,
-                            color: JastyColors.greenSuccess,
+                            color: isDark
+                                ? const Color(0xFF34D399)
+                                : JastyColors.greenSuccess,
                             size: 17,
                           ),
-                          SizedBox(width: 7),
+                          const SizedBox(width: 7),
                           Text(
                             'Tanggapan Dokter',
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
-                              color: JastyColors.greenSuccess,
+                              color: isDark
+                                  ? const Color(0xFF34D399)
+                                  : JastyColors.greenSuccess,
                               fontSize: 12,
                             ),
                           ),
@@ -273,9 +284,12 @@ class _KonsultasiChatScreenState
                       const SizedBox(height: 6),
                       Text(
                         _tanggapan!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 1.4,
+                          color: isDark
+                              ? const Color(0xFFD1FAE5)
+                              : colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -377,6 +391,7 @@ class _KonsultasiChatScreenState
 
   Widget _gelembung(PesanModel pesan) {
     final saya = pesan.dariPasien;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Align(
       alignment: saya
@@ -393,8 +408,8 @@ class _KonsultasiChatScreenState
         ),
         decoration: BoxDecoration(
           color: saya
-              ? JastyColors.orangePrimary
-              : Colors.white,
+              ? colorScheme.primary
+              : colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(17),
             topRight: const Radius.circular(17),
@@ -404,7 +419,7 @@ class _KonsultasiChatScreenState
           border: saya
               ? null
               : Border.all(
-                  color: JastyColors.borderSoft,
+                  color: colorScheme.outlineVariant,
                 ),
         ),
         child: Column(
@@ -415,10 +430,10 @@ class _KonsultasiChatScreenState
                 padding: const EdgeInsets.only(bottom: 5),
                 child: Text(
                   pesan.nama,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: JastyColors.orangeDark,
+                    color: colorScheme.primary,
                   ),
                 ),
               ),
@@ -428,8 +443,8 @@ class _KonsultasiChatScreenState
                 fontSize: 13,
                 height: 1.4,
                 color: saya
-                    ? Colors.white
-                    : JastyColors.textDark,
+                    ? colorScheme.onPrimary
+                    : colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 5),
@@ -440,8 +455,8 @@ class _KonsultasiChatScreenState
                 style: TextStyle(
                   fontSize: 9,
                   color: saya
-                      ? Colors.white70
-                      : JastyColors.textMuted,
+                      ? colorScheme.onPrimary.withValues(alpha: 0.78)
+                      : colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -452,16 +467,18 @@ class _KonsultasiChatScreenState
   }
 
   Widget _inputBar(bool selesai) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     if (selesai) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(15),
-        color: JastyColors.cardWarm,
-        child: const Text(
+        color: colorScheme.surfaceContainerHighest,
+        child: Text(
           'Konsultasi ini telah selesai.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: JastyColors.textMuted,
+            color: colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -471,7 +488,7 @@ class _KonsultasiChatScreenState
     return SafeArea(
       top: false,
       child: Container(
-        color: Colors.white,
+        color: colorScheme.surface,
         padding: const EdgeInsets.fromLTRB(
           12,
           9,
@@ -486,24 +503,26 @@ class _KonsultasiChatScreenState
                 controller: _ctrl,
                 minLines: 1,
                 maxLines: 4,
+                style: TextStyle(color: colorScheme.onSurface),
                 decoration: InputDecoration(
                   hintText: 'Tulis pesan...',
+                  hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
                   filled: true,
-                  fillColor: const Color(0xFFFFFAF5),
+                  fillColor: colorScheme.surfaceContainerLow,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(22),
-                    borderSide: const BorderSide(
-                      color: JastyColors.borderSoft,
+                    borderSide: BorderSide(
+                      color: colorScheme.outlineVariant,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(22),
-                    borderSide: const BorderSide(
-                      color: JastyColors.borderSoft,
+                    borderSide: BorderSide(
+                      color: colorScheme.outlineVariant,
                     ),
                   ),
                 ),
@@ -511,12 +530,12 @@ class _KonsultasiChatScreenState
             ),
             const SizedBox(width: 9),
             CircleAvatar(
-              backgroundColor: JastyColors.orangePrimary,
+              backgroundColor: colorScheme.primary,
               child: IconButton(
                 onPressed: _mengirim ? null : _kirim,
-                icon: const Icon(
+                icon: Icon(
                   Icons.send_rounded,
-                  color: Colors.white,
+                  color: colorScheme.onPrimary,
                   size: 19,
                 ),
               ),

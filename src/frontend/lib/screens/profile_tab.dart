@@ -81,36 +81,42 @@ class _ProfileTabState extends State<ProfileTab> {
     required String hint,
     required IconData prefixIcon,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
+      hintStyle: TextStyle(
         fontSize: 13.5,
-        color: JastyColors.textMuted,
+        color: colorScheme.onSurfaceVariant,
         fontWeight: FontWeight.w400,
       ),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: colorScheme.surfaceContainerLow,
       prefixIcon: Padding(
         padding: const EdgeInsets.only(left: 12, right: 8),
         child: Container(
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-            color: JastyColors.cardWarm,
+            color: colorScheme.primaryContainer.withValues(
+              alpha: isDark ? 0.35 : 0.65,
+            ),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(prefixIcon, size: 18, color: JastyColors.orangeDark),
+          child: Icon(prefixIcon, size: 18, color: colorScheme.primary),
         ),
       ),
       prefixIconConstraints: const BoxConstraints(minWidth: 54, minHeight: 46),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: JastyColors.borderSoft),
+        borderSide: BorderSide(color: colorScheme.outlineVariant),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: JastyColors.orangePrimary, width: 1.6),
+        borderSide: BorderSide(color: colorScheme.primary, width: 1.6),
       ),
     );
   }
@@ -119,15 +125,16 @@ class _ProfileTabState extends State<ProfileTab> {
     required String label,
     required Widget child,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
-            color: JastyColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 6),
@@ -165,6 +172,8 @@ class _ProfileTabState extends State<ProfileTab> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
+          final sheetTheme = Theme.of(ctx);
+          final sheetColors = sheetTheme.colorScheme;
           final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
           return Center(
             child: ConstrainedBox(
@@ -172,9 +181,9 @@ class _ProfileTabState extends State<ProfileTab> {
               child: Container(
                 margin: EdgeInsets.only(top: 36, bottom: bottomInset),
                 clipBehavior: Clip.antiAlias,
-                decoration: const BoxDecoration(
-                  color: JastyColors.bgCream,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                decoration: BoxDecoration(
+                  color: sheetTheme.scaffoldBackgroundColor,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -336,16 +345,16 @@ class _ProfileTabState extends State<ProfileTab> {
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       color: isSelected
-                                          ? Colors.white
-                                          : JastyColors.textDark,
+                                          ? sheetColors.onPrimary
+                                          : sheetColors.onSurface,
                                     ),
-                                    selectedColor: JastyColors.orangePrimary,
-                                    backgroundColor: Colors.white,
-                                    checkmarkColor: Colors.white,
+                                    selectedColor: sheetColors.primary,
+                                    backgroundColor: sheetColors.surfaceContainerLow,
+                                    checkmarkColor: sheetColors.onPrimary,
                                     side: BorderSide(
                                       color: isSelected
-                                          ? JastyColors.orangePrimary
-                                          : JastyColors.borderSoft,
+                                          ? sheetColors.primary
+                                          : sheetColors.outlineVariant,
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -362,10 +371,10 @@ class _ProfileTabState extends State<ProfileTab> {
                     // TOMBOL AKSI BAWAH
                     Container(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: sheetColors.surfaceContainerLow,
                         border: Border(
-                          top: BorderSide(color: JastyColors.borderSoft),
+                          top: BorderSide(color: sheetColors.outlineVariant),
                         ),
                       ),
                       child: Row(
@@ -374,8 +383,8 @@ class _ProfileTabState extends State<ProfileTab> {
                             child: OutlinedButton(
                               onPressed: () => Navigator.pop(ctx, false),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: JastyColors.textMuted,
-                                side: const BorderSide(color: JastyColors.borderSoft),
+                                foregroundColor: sheetColors.onSurfaceVariant,
+                                side: BorderSide(color: sheetColors.outlineVariant),
                                 padding: const EdgeInsets.symmetric(vertical: 13),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
@@ -461,23 +470,24 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   Future<void> _confirmDeleteProfile(BuildContext context, UserModel? user) async {
+    final colorScheme = Theme.of(context).colorScheme;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Text(
           'Hapus Data Diri Tersimpan?',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
-        content: const Text(
+        content: Text(
           'Perubahan data diri lokal akan dihapus dan kembali ke data awal akun.',
-          style: TextStyle(fontSize: 13.5, color: JastyColors.textMuted),
+          style: TextStyle(fontSize: 13.5, color: colorScheme.onSurfaceVariant),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal', style: TextStyle(color: JastyColors.textMuted)),
+            child: Text('Batal', style: TextStyle(color: colorScheme.onSurfaceVariant)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -510,23 +520,24 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
+    final colorScheme = Theme.of(context).colorScheme;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Text(
           'Keluar dari Akun?',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
-        content: const Text(
+        content: Text(
           'Anda perlu masuk kembali untuk mengakses antrean dan konsultasi dokter.',
-          style: TextStyle(fontSize: 13.5, color: JastyColors.textMuted),
+          style: TextStyle(fontSize: 13.5, color: colorScheme.onSurfaceVariant),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal', style: TextStyle(color: JastyColors.textMuted)),
+            child: Text('Batal', style: TextStyle(color: colorScheme.onSurfaceVariant)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -566,6 +577,10 @@ class _ProfileTabState extends State<ProfileTab> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return BlocBuilder<JastyCubit, JastyState>(
       builder: (context, state) {
         final user = state.user;
@@ -595,7 +610,7 @@ class _ProfileTabState extends State<ProfileTab> {
 
         return SafeArea(
           child: RefreshIndicator(
-            color: JastyColors.orangePrimary,
+            color: colorScheme.primary,
             onRefresh: () => context.read<JastyCubit>().refreshDashboardData(),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -604,7 +619,7 @@ class _ProfileTabState extends State<ProfileTab> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -613,13 +628,13 @@ class _ProfileTabState extends State<ProfileTab> {
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: JastyColors.textDark,
+                              color: colorScheme.onSurface,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
                             'Informasi data diri dan kepesertaan JASTY',
-                            style: TextStyle(fontSize: 13, color: JastyColors.textMuted),
+                            style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -796,14 +811,14 @@ class _ProfileTabState extends State<ProfileTab> {
                 ),
 
                 // RINGKASAN AKTIVITAS (GAYA KARTU LAYANAN DI BERANDA)
-                const Padding(
-                  padding: EdgeInsets.only(top: 20, bottom: 12),
+                Padding(
+                  padding: const EdgeInsets.only(top: 20, bottom: 12),
                   child: Text(
                     'Ringkasan Aktivitas',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: JastyColors.textDark,
+                      color: colorScheme.onSurface,
                       height: 1.3,
                     ),
                   ),
@@ -835,12 +850,12 @@ class _ProfileTabState extends State<ProfileTab> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Data Diri Pasien',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: JastyColors.textDark,
+                          color: colorScheme.onSurface,
                           height: 1.3,
                         ),
                       ),
@@ -858,17 +873,17 @@ class _ProfileTabState extends State<ProfileTab> {
                               currentFaskes: faskes,
                               currentPenjamin: penjamin,
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.edit_outlined,
                               size: 16,
-                              color: JastyColors.orangeDark,
+                              color: colorScheme.primary,
                             ),
-                            label: const Text(
+                            label: Text(
                               'Edit',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
-                                color: JastyColors.orangeDark,
+                                color: colorScheme.primary,
                               ),
                             ),
                           ),
@@ -879,7 +894,7 @@ class _ProfileTabState extends State<ProfileTab> {
                               icon: Icon(
                                 Icons.delete_outline_rounded,
                                 size: 18,
-                                color: Colors.red.shade600,
+                                color: colorScheme.error,
                               ),
                             ),
                         ],
@@ -891,43 +906,44 @@ class _ProfileTabState extends State<ProfileTab> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: JastyColors.borderSoft),
+                    border: Border.all(color: colorScheme.outlineVariant),
                     boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
+                      if (!isDark)
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
                     ],
                   ),
                   child: Column(
                     children: [
                       _infoRow(Icons.person_outline_rounded, 'Nama Lengkap', name),
-                      const Divider(height: 20, color: JastyColors.orangeSoft),
+                      Divider(height: 20, color: colorScheme.outlineVariant),
                       _infoRow(Icons.badge_outlined, 'NIK', nik),
-                      const Divider(height: 20, color: JastyColors.orangeSoft),
+                      Divider(height: 20, color: colorScheme.outlineVariant),
                       _infoRow(Icons.email_outlined, 'Email', email),
-                      const Divider(height: 20, color: JastyColors.orangeSoft),
+                      Divider(height: 20, color: colorScheme.outlineVariant),
                       _infoRow(Icons.phone_outlined, 'Nomor Telepon', phone),
-                      const Divider(height: 20, color: JastyColors.orangeSoft),
+                      Divider(height: 20, color: colorScheme.outlineVariant),
                       _infoRow(Icons.local_hospital_outlined, 'Faskes Utama', faskes),
-                      const Divider(height: 20, color: JastyColors.orangeSoft),
+                      Divider(height: 20, color: colorScheme.outlineVariant),
                       _infoRow(Icons.health_and_safety_outlined, 'Status Penjamin', penjamin),
                     ],
                   ),
                 ),
 
                 // LAYANAN & BANTUAN
-                const Padding(
-                  padding: EdgeInsets.only(top: 20, bottom: 10),
+                Padding(
+                  padding: const EdgeInsets.only(top: 20, bottom: 10),
                   child: Text(
                     'Layanan & Bantuan',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: JastyColors.textDark,
+                      color: colorScheme.onSurface,
                       height: 1.3,
                     ),
                   ),
@@ -935,15 +951,16 @@ class _ProfileTabState extends State<ProfileTab> {
 
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: JastyColors.borderSoft),
+                    border: Border.all(color: colorScheme.outlineVariant),
                     boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
+                      if (!isDark)
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
                     ],
                   ),
                   child: _actionTile(
@@ -970,21 +987,29 @@ class _ProfileTabState extends State<ProfileTab> {
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red.shade50,
-                    foregroundColor: Colors.red.shade700,
+                    backgroundColor: isDark
+                        ? colorScheme.errorContainer.withValues(alpha: 0.45)
+                        : Colors.red.shade50,
+                    foregroundColor: isDark
+                        ? colorScheme.onErrorContainer
+                        : Colors.red.shade700,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(color: Colors.red.shade200),
+                      side: BorderSide(
+                        color: isDark
+                            ? colorScheme.error.withValues(alpha: 0.45)
+                            : Colors.red.shade200,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Center(
+                Center(
                   child: Text(
                     'JASTY - Smart Healthy Kota Jambi',
-                    style: TextStyle(fontSize: 11, color: JastyColors.textMuted),
+                    style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
                   ),
                 ),
               ],
@@ -1000,18 +1025,23 @@ class _ProfileTabState extends State<ProfileTab> {
     required String label,
     required String value,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: JastyColors.borderSoft),
+        border: Border.all(color: colorScheme.outlineVariant),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
+          if (!isDark)
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
         ],
       ),
       child: Row(
@@ -1020,10 +1050,12 @@ class _ProfileTabState extends State<ProfileTab> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: JastyColors.cardWarm,
+              color: colorScheme.primaryContainer.withValues(
+                alpha: isDark ? 0.35 : 0.65,
+              ),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icon, size: 22, color: JastyColors.orangeDark),
+            child: Icon(icon, size: 22, color: colorScheme.primary),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1034,17 +1066,17 @@ class _ProfileTabState extends State<ProfileTab> {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: JastyColors.textMuted),
+                  style: TextStyle(fontSize: 11.5, color: colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    color: JastyColors.textDark,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ],
@@ -1056,6 +1088,10 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   Widget _infoRow(IconData icon, String label, String value) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1063,10 +1099,12 @@ class _ProfileTabState extends State<ProfileTab> {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: JastyColors.cardWarm,
+            color: colorScheme.primaryContainer.withValues(
+              alpha: isDark ? 0.35 : 0.65,
+            ),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, size: 19, color: JastyColors.orangeDark),
+          child: Icon(icon, size: 19, color: colorScheme.primary),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1075,15 +1113,15 @@ class _ProfileTabState extends State<ProfileTab> {
             children: [
               Text(
                 label,
-                style: const TextStyle(fontSize: 11.5, color: JastyColors.textMuted),
+                style: TextStyle(fontSize: 11.5, color: colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: JastyColors.textDark,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ],
@@ -1099,6 +1137,10 @@ class _ProfileTabState extends State<ProfileTab> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return ListTile(
       onTap: onTap,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -1107,24 +1149,26 @@ class _ProfileTabState extends State<ProfileTab> {
         width: 42,
         height: 42,
         decoration: BoxDecoration(
-          color: JastyColors.cardWarm,
+          color: colorScheme.primaryContainer.withValues(
+            alpha: isDark ? 0.35 : 0.65,
+          ),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, size: 20, color: JastyColors.orangeDark),
+        child: Icon(icon, size: 20, color: colorScheme.primary),
       ),
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w700,
-          color: JastyColors.textDark,
+          color: colorScheme.onSurface,
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(fontSize: 11.5, color: JastyColors.textMuted),
+        style: TextStyle(fontSize: 11.5, color: colorScheme.onSurfaceVariant),
       ),
-      trailing: const Icon(Icons.chevron_right_rounded, color: JastyColors.textMuted),
+      trailing: Icon(Icons.chevron_right_rounded, color: colorScheme.onSurfaceVariant),
     );
   }
 }

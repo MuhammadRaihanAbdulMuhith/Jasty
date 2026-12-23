@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubits/jasty_cubit.dart';
 import '../theme/jasty_theme.dart';
+import '../widgets/theme_toggle_button.dart';
 
 class RoleDashboardScreen extends StatefulWidget {
   final String role;
@@ -71,6 +72,9 @@ class _RoleDashboardScreenState
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     if (widget.role == 'unknown') {
       return Scaffold(
         body: SafeArea(
@@ -80,26 +84,26 @@ class _RoleDashboardScreenState
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.admin_panel_settings_outlined,
                     size: 54,
-                    color: JastyColors.orangePrimary,
+                    color: colorScheme.primary,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Role akun belum dikenali',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
-                      color: JastyColors.textDark,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Aplikasi hanya membuka dashboard untuk role resmi pasien, dokter, atau petugas dari backend.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: JastyColors.textMuted,
+                      color: colorScheme.onSurfaceVariant,
                       height: 1.5,
                     ),
                   ),
@@ -123,7 +127,7 @@ class _RoleDashboardScreenState
         final user = state.user;
 
         return Scaffold(
-          backgroundColor: JastyColors.bgCream,
+          backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(
             titleSpacing: 20,
             title: Row(
@@ -132,28 +136,30 @@ class _RoleDashboardScreenState
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: JastyColors.orangePrimary,
+                    color: colorScheme.primary,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.health_and_safety_rounded,
-                    color: Colors.white,
+                    color: colorScheme.onPrimary,
                     size: 21,
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Text(
+                Text(
                   'JASTY',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
-                    color: JastyColors.orangePrimary,
+                    color: colorScheme.primary,
                     letterSpacing: .3,
                   ),
                 ),
               ],
             ),
             actions: [
+              const ThemeToggleButton(),
+              const SizedBox(width: 4),
               IconButton(
                 tooltip: 'Keluar akun',
                 onPressed: () {
@@ -213,12 +219,13 @@ class _RoleDashboardScreenState
                 _index = value;
               });
             },
-            backgroundColor: Colors.white,
-            indicatorColor: JastyColors.orangeSoft,
+            backgroundColor: colorScheme.surfaceContainerLow,
+            indicatorColor: colorScheme.primaryContainer,
             destinations: _destinations
                 .map(
                   (d) => NavigationDestination(
-                    icon: Icon(d.icon),
+                    icon: Icon(d.icon, color: colorScheme.onSurfaceVariant),
+                    selectedIcon: Icon(d.icon, color: colorScheme.onPrimaryContainer),
                     label: d.label,
                   ),
                 )
@@ -230,6 +237,7 @@ class _RoleDashboardScreenState
   }
 
   Widget _overview(String name) {
+    final colorScheme = Theme.of(context).colorScheme;
     final title = _isDoctor
         ? 'Ruang praktik digital'
         : 'Pusat operasional';
@@ -256,28 +264,28 @@ class _RoleDashboardScreenState
       children: [
         Text(
           'Halo, ${name.split(' ').first} 👋',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
-            color: JastyColors.textMuted,
+            color: colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 5),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 25,
             fontWeight: FontWeight.w900,
-            color: JastyColors.textDark,
+            color: colorScheme.onSurface,
             height: 1.2,
           ),
         ),
         const SizedBox(height: 7),
         Text(
           subtitle,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: JastyColors.textMuted,
+            color: colorScheme.onSurfaceVariant,
             height: 1.45,
           ),
         ),
@@ -340,12 +348,12 @@ class _RoleDashboardScreenState
 
         const SizedBox(height: 22),
 
-        const Text(
+        Text(
           'Ringkasan aktivitas',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
-            color: JastyColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
 
@@ -367,12 +375,10 @@ class _RoleDashboardScreenState
             return Container(
               padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(17),
                 border: Border.all(
-                  color: JastyColors.borderSoft.withValues(
-                    alpha: .7,
-                  ),
+                  color: colorScheme.outlineVariant,
                 ),
               ),
               child: Column(
@@ -381,22 +387,22 @@ class _RoleDashboardScreenState
                 children: [
                   Icon(
                     metrics[index].$2,
-                    color: JastyColors.orangePrimary,
+                    color: colorScheme.primary,
                     size: 22,
                   ),
                   Text(
                     metrics[index].$1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: JastyColors.textMuted,
+                      color: colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const Text(
+                  Text(
                     'Menunggu API',
                     style: TextStyle(
                       fontSize: 11,
-                      color: JastyColors.orangeDark,
+                      color: colorScheme.primary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -415,12 +421,12 @@ class _RoleDashboardScreenState
 
         const SizedBox(height: 20),
 
-        const Text(
+        Text(
           'Aktivitas terbaru',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
-            color: JastyColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
 
@@ -438,22 +444,23 @@ class _RoleDashboardScreenState
     String title,
     String detail,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 23,
             fontWeight: FontWeight.w900,
-            color: JastyColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Fitur disiapkan pada aplikasi mobile.',
           style: TextStyle(
-            color: JastyColors.textMuted,
+            color: colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 18),
@@ -470,55 +477,56 @@ class _RoleDashboardScreenState
     String email,
     String role,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Text(
+        Text(
           'Profil akun',
           style: TextStyle(
             fontSize: 23,
             fontWeight: FontWeight.w900,
-            color: JastyColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 18),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: JastyColors.borderSoft,
+              color: colorScheme.outlineVariant,
             ),
           ),
           child: Column(
             children: [
               CircleAvatar(
                 radius: 34,
-                backgroundColor: JastyColors.orangeSoft,
+                backgroundColor: colorScheme.primaryContainer,
                 child: Icon(
                   _isDoctor
                       ? Icons.medical_services_rounded
                       : Icons.badge_outlined,
-                  color: JastyColors.orangeDark,
+                  color: colorScheme.onPrimaryContainer,
                   size: 32,
                 ),
               ),
               const SizedBox(height: 12),
               Text(
                 name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: JastyColors.textDark,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 email,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: JastyColors.textMuted,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 12),
@@ -528,14 +536,14 @@ class _RoleDashboardScreenState
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: JastyColors.orangeSoft,
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Text(
                   role.toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: JastyColors.orangeDark,
+                    color: colorScheme.onPrimaryContainer,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -551,10 +559,10 @@ class _RoleDashboardScreenState
           icon: const Icon(Icons.logout_rounded),
           label: const Text('Keluar akun'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: JastyColors.orangeDark,
+            foregroundColor: colorScheme.primary,
             padding: const EdgeInsets.symmetric(vertical: 14),
-            side: const BorderSide(
-              color: JastyColors.borderSoft,
+            side: BorderSide(
+              color: colorScheme.outlineVariant,
             ),
           ),
         ),
@@ -566,21 +574,27 @@ class _RoleDashboardScreenState
     String title,
     String detail,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7ED),
+        color: colorScheme.primaryContainer.withValues(
+          alpha: isDark ? 0.3 : 0.6,
+        ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: JastyColors.borderSoft,
+          color: colorScheme.outlineVariant,
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.info_outline_rounded,
-            color: JastyColors.orangeDark,
+            color: colorScheme.primary,
             size: 21,
           ),
           const SizedBox(width: 10),
@@ -590,19 +604,19 @@ class _RoleDashboardScreenState
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: JastyColors.textDark,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   detail,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 1.45,
-                    color: JastyColors.textMuted,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

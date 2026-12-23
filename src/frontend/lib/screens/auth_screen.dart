@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/jasty_cubit.dart';
-import '../theme/jasty_theme.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -137,8 +136,12 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: JastyColors.bgCream,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: BlocBuilder<JastyCubit, JastyState>(
         builder: (context, state) {
           final displayedError = _customErrorMessage ?? state.errorMessage;
@@ -160,35 +163,35 @@ class _AuthScreenState extends State<AuthScreen> {
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                              color: JastyColors.orangePrimary,
+                              color: colorScheme.primary,
                               borderRadius: BorderRadius.circular(13),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.add_rounded,
-                              color: Colors.white,
+                              color: colorScheme.onPrimary,
                               size: 28,
                             ),
                           ),
                           const SizedBox(width: 10),
-                          const Text(
+                          Text(
                             'JASTY',
                             style: TextStyle(
                               fontWeight: FontWeight.w900,
                               fontSize: 30,
-                              color: JastyColors.orangePrimary,
+                              color: colorScheme.primary,
                               letterSpacing: 0.4,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
-                      const Text(
+                      Text(
                         'Sahabat sehat, setiap saat.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: JastyColors.textMuted,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -196,16 +199,18 @@ class _AuthScreenState extends State<AuthScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
                           decoration: BoxDecoration(
-                            color: JastyColors.cardWarm,
+                            color: colorScheme.primaryContainer.withValues(
+                              alpha: isDark ? 0.35 : 0.7,
+                            ),
                             borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: JastyColors.borderSoft),
+                            border: Border.all(color: colorScheme.outlineVariant),
                           ),
-                          child: const Text(
+                          child: Text(
                             'LAYANAN PUSKESMAS',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
-                              color: JastyColors.orangeDark,
+                              color: colorScheme.onPrimaryContainer,
                               letterSpacing: 0.6,
                             ),
                           ),
@@ -217,9 +222,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       Container(
                         padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: JastyColors.borderSoft),
+                          border: Border.all(color: colorScheme.outlineVariant),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -228,7 +233,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
-                                color: JastyColors.cardWarm,
+                                color: colorScheme.surfaceContainerHighest,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Row(
@@ -243,7 +248,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 10),
                                         decoration: BoxDecoration(
-                                          color: isLogin ? Colors.white : Colors.transparent,
+                                          color: isLogin ? colorScheme.surface : Colors.transparent,
                                           borderRadius: BorderRadius.circular(11),
                                         ),
                                         alignment: Alignment.center,
@@ -253,8 +258,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                             fontWeight: FontWeight.w700,
                                             fontSize: 13.5,
                                             color: isLogin
-                                                ? JastyColors.orangePrimary
-                                                : JastyColors.textMuted,
+                                                ? colorScheme.primary
+                                                : colorScheme.onSurfaceVariant,
                                           ),
                                         ),
                                       ),
@@ -270,7 +275,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 10),
                                         decoration: BoxDecoration(
-                                          color: !isLogin ? Colors.white : Colors.transparent,
+                                          color: !isLogin ? colorScheme.surface : Colors.transparent,
                                           borderRadius: BorderRadius.circular(11),
                                         ),
                                         alignment: Alignment.center,
@@ -280,8 +285,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                             fontWeight: FontWeight.w700,
                                             fontSize: 13.5,
                                             color: !isLogin
-                                                ? JastyColors.orangePrimary
-                                                : JastyColors.textMuted,
+                                                ? colorScheme.primary
+                                                : colorScheme.onSurfaceVariant,
                                           ),
                                         ),
                                       ),
@@ -297,23 +302,25 @@ class _AuthScreenState extends State<AuthScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFECFDF5),
+                                  color: isDark ? const Color(0xFF064E3B) : const Color(0xFFECFDF5),
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                                  border: Border.all(
+                                    color: isDark ? const Color(0xFF059669) : const Color(0xFFA7F3D0),
+                                  ),
                                 ),
                                 child: Row(
                                   children: [
                                     const Icon(
                                       Icons.check_circle_rounded,
-                                      color: Color(0xFF059669),
+                                      color: Color(0xFF10B981),
                                       size: 20,
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
                                         _successMessage!,
-                                        style: const TextStyle(
-                                          color: Color(0xFF065F46),
+                                        style: TextStyle(
+                                          color: isDark ? const Color(0xFFD1FAE5) : const Color(0xFF065F46),
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -326,35 +333,35 @@ class _AuthScreenState extends State<AuthScreen> {
                             ],
 
                             if (isLogin) ...[
-                              const Text(
+                              Text(
                                 'Selamat datang kembali',
                                 style: TextStyle(
                                   fontSize: 23,
                                   fontWeight: FontWeight.w800,
-                                  color: JastyColors.textDark,
+                                  color: colorScheme.onSurface,
                                   height: 1.2,
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              const Text(
+                              Text(
                                 'Masuk untuk mengakses layanan kesehatan.',
-                                style: TextStyle(fontSize: 13.5, color: JastyColors.textMuted),
+                                style: TextStyle(fontSize: 13.5, color: colorScheme.onSurfaceVariant),
                               ),
                               const SizedBox(height: 20),
 
-                              const Text(
+                              Text(
                                 'Email',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: JastyColors.textDark,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               TextField(
                                 controller: _emailCtrl,
                                 keyboardType: TextInputType.emailAddress,
-                                style: const TextStyle(fontSize: 14, color: JastyColors.textDark),
+                                style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
                                 decoration: _inputDeco(
                                   hint: 'Masukkan email anda',
                                   icon: Icons.mail_outline_rounded,
@@ -362,12 +369,12 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                               const SizedBox(height: 16),
 
-                              const Text(
+                              Text(
                                 'Password',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: JastyColors.textDark,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -375,7 +382,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 controller: _passCtrl,
                                 obscureText: obscurePass,
                                 onSubmitted: (_) => _submit(),
-                                style: const TextStyle(fontSize: 14, color: JastyColors.textDark),
+                                style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
                                 decoration: _inputDeco(
                                   hint: 'Masukkan password',
                                   icon: Icons.lock_outline_rounded,
@@ -386,7 +393,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                           ? Icons.visibility_outlined
                                           : Icons.visibility_off_outlined,
                                       size: 20,
-                                      color: JastyColors.textMuted,
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
                                     onPressed: () => setState(() => obscurePass = !obscurePass),
                                   ),
@@ -406,46 +413,46 @@ class _AuthScreenState extends State<AuthScreen> {
                                       ),
                                     );
                                   },
-                                  child: const Text(
+                                  child: Text(
                                     'Lupa password?',
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
-                                      color: JastyColors.orangePrimary,
+                                      color: colorScheme.primary,
                                     ),
                                   ),
                                 ),
                               ),
                             ] else ...[
-                              const Text(
+                              Text(
                                 'Mulai langkah sehat Anda',
                                 style: TextStyle(
                                   fontSize: 23,
                                   fontWeight: FontWeight.w800,
-                                  color: JastyColors.textDark,
+                                  color: colorScheme.onSurface,
                                   height: 1.2,
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              const Text(
+                              Text(
                                 'Buat akun untuk layanan yang lebih mudah.',
-                                style: TextStyle(fontSize: 13.5, color: JastyColors.textMuted),
+                                style: TextStyle(fontSize: 13.5, color: colorScheme.onSurfaceVariant),
                               ),
                               const SizedBox(height: 20),
 
-                              const Text(
+                              Text(
                                 'Nama lengkap',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: JastyColors.textDark,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               TextField(
                                 controller: _nameCtrl,
                                 textCapitalization: TextCapitalization.words,
-                                style: const TextStyle(fontSize: 14, color: JastyColors.textDark),
+                                style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
                                 decoration: _inputDeco(
                                   hint: 'Masukkan nama anda',
                                   icon: Icons.person_outline_rounded,
@@ -453,19 +460,19 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                               const SizedBox(height: 16),
 
-                              const Text(
+                              Text(
                                 'Email',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: JastyColors.textDark,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               TextField(
                                 controller: _emailCtrl,
                                 keyboardType: TextInputType.emailAddress,
-                                style: const TextStyle(fontSize: 14, color: JastyColors.textDark),
+                                style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
                                 decoration: _inputDeco(
                                   hint: 'Masukkan email anda',
                                   icon: Icons.mail_outline_rounded,
@@ -473,12 +480,12 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                               const SizedBox(height: 16),
 
-                              const Text(
+                              Text(
                                 'Password',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: JastyColors.textDark,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -486,7 +493,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 controller: _passCtrl,
                                 obscureText: obscurePass,
                                 onSubmitted: (_) => _submit(),
-                                style: const TextStyle(fontSize: 14, color: JastyColors.textDark),
+                                style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
                                 decoration: _inputDeco(
                                   hint: 'Minimal 8 karakter',
                                   icon: Icons.lock_outline_rounded,
@@ -497,7 +504,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                           ? Icons.visibility_outlined
                                           : Icons.visibility_off_outlined,
                                       size: 20,
-                                      color: JastyColors.textMuted,
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
                                     onPressed: () => setState(() => obscurePass = !obscurePass),
                                   ),
@@ -513,7 +520,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                     height: 22,
                                     child: Checkbox(
                                       value: agreedTerms,
-                                      activeColor: JastyColors.orangePrimary,
+                                      activeColor: colorScheme.primary,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(5),
                                       ),
@@ -524,11 +531,11 @@ class _AuthScreenState extends State<AuthScreen> {
                                   Expanded(
                                     child: GestureDetector(
                                       onTap: () => setState(() => agreedTerms = !agreedTerms),
-                                      child: const Text(
+                                      child: Text(
                                         'Saya menyetujui Syarat & Ketentuan dan Kebijakan Privasi JASTY.',
                                         style: TextStyle(
                                           fontSize: 12.5,
-                                          color: JastyColors.textMuted,
+                                          color: colorScheme.onSurfaceVariant,
                                           height: 1.4,
                                         ),
                                       ),
@@ -544,24 +551,26 @@ class _AuthScreenState extends State<AuthScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFEF2F2),
+                                  color: isDark ? colorScheme.errorContainer.withValues(alpha: 0.45) : const Color(0xFFFEF2F2),
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFFECACA)),
+                                  border: Border.all(
+                                    color: isDark ? colorScheme.error.withValues(alpha: 0.5) : const Color(0xFFFECACA),
+                                  ),
                                 ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.error_outline_rounded,
-                                      color: Color(0xFFDC2626),
+                                      color: colorScheme.error,
                                       size: 19,
                                     ),
                                     const SizedBox(width: 9),
                                     Expanded(
                                       child: Text(
                                         displayedError,
-                                        style: const TextStyle(
-                                          color: Color(0xFF991B1B),
+                                        style: TextStyle(
+                                          color: isDark ? colorScheme.onErrorContainer : const Color(0xFF991B1B),
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w600,
                                           height: 1.35,
@@ -579,19 +588,19 @@ class _AuthScreenState extends State<AuthScreen> {
                               child: ElevatedButton(
                                 onPressed: state.isLoading ? null : _submit,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: JastyColors.orangePrimary,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: colorScheme.primary,
+                                  foregroundColor: colorScheme.onPrimary,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                 ),
                                 child: state.isLoading
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         height: 20,
                                         width: 20,
                                         child: CircularProgressIndicator(
-                                          color: Colors.white,
+                                          color: colorScheme.onPrimary,
                                           strokeWidth: 2,
                                         ),
                                       )
@@ -610,9 +619,9 @@ class _AuthScreenState extends State<AuthScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Belum punya akun? ',
-                                    style: TextStyle(fontSize: 13, color: JastyColors.textMuted),
+                                    style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
                                   ),
                                   GestureDetector(
                                     onTap: () => setState(() {
@@ -620,12 +629,12 @@ class _AuthScreenState extends State<AuthScreen> {
                                       _successMessage = null;
                                       _customErrorMessage = null;
                                     }),
-                                    child: const Text(
+                                    child: Text(
                                       'Daftar Sekarang',
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: JastyColors.orangePrimary,
+                                        color: colorScheme.primary,
                                       ),
                                     ),
                                   ),
@@ -638,18 +647,18 @@ class _AuthScreenState extends State<AuthScreen> {
 
                       const SizedBox(height: 18),
                       if (isLogin)
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
                               Icons.verified_user_outlined,
                               size: 15,
-                              color: JastyColors.textMuted,
+                              color: colorScheme.onSurfaceVariant,
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Text(
                               'Data Anda aman dan terlindungi',
-                              style: TextStyle(fontSize: 12.5, color: JastyColors.textMuted),
+                              style: TextStyle(fontSize: 12.5, color: colorScheme.onSurfaceVariant),
                             ),
                           ],
                         )
@@ -657,9 +666,9 @@ class _AuthScreenState extends State<AuthScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text(
+                            Text(
                               'Sudah punya akun? ',
-                              style: TextStyle(fontSize: 13, color: JastyColors.textMuted),
+                              style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
                             ),
                             GestureDetector(
                               onTap: () => setState(() {
@@ -667,12 +676,12 @@ class _AuthScreenState extends State<AuthScreen> {
                                 _successMessage = null;
                                 _customErrorMessage = null;
                               }),
-                              child: const Text(
+                              child: Text(
                                 'Masuk',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: JastyColors.orangePrimary,
+                                  color: colorScheme.primary,
                                 ),
                               ),
                             ),
@@ -690,21 +699,22 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   InputDecoration _inputDeco({required String hint, required IconData icon}) {
+    final colorScheme = Theme.of(context).colorScheme;
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(fontSize: 13.5, color: JastyColors.textMuted),
-      prefixIcon: Icon(icon, size: 20, color: JastyColors.textMuted),
+      hintStyle: TextStyle(fontSize: 13.5, color: colorScheme.onSurfaceVariant),
+      prefixIcon: Icon(icon, size: 20, color: colorScheme.onSurfaceVariant),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: colorScheme.surfaceContainerLow,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: JastyColors.borderSoft),
+        borderSide: BorderSide(color: colorScheme.outlineVariant),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: JastyColors.orangePrimary, width: 1.5),
+        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
       ),
     );
   }

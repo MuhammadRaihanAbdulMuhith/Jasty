@@ -32,4 +32,42 @@ class AntreanModel {
         jamEstimasi: json['jam_estimasi'] ?? '09.45',
         statusKehadiran: json['status_kehadiran'] ?? 'Belum hadir',
       );
+
+  /// Mengubah objek AntreanModel menjadi Map JSON agar bisa disimpan
+  /// ke penyimpanan lokal (`SharedPreferences` / `localStorage` di web).
+  Map<String, dynamic> toJson() => {
+        'id_antrean': idAntrean,
+        'nama_pasien': namaPasien,
+        'nomor_antrean': nomorAntrean,
+        'puskesmas': puskesmas,
+        'poli': poli,
+        'penjamin': penjamin,
+        'tanggal_kunjungan': tanggalKunjungan,
+        'jam_estimasi': jamEstimasi,
+        'status_kehadiran': statusKehadiran,
+      };
+
+  AntreanModel copyWith({
+    int? idAntrean,
+    String? namaPasien,
+    String? nomorAntrean,
+    String? puskesmas,
+    String? poli,
+    String? penjamin,
+    String? tanggalKunjungan,
+    String? jamEstimasi,
+    String? statusKehadiran,
+  }) {
+    return AntreanModel(
+      idAntrean: idAntrean ?? this.idAntrean,
+      namaPasien: namaPasien ?? this.namaPasien,
+      nomorAntrean: nomorAntrean ?? this.nomorAntrean,
+      puskesmas: puskesmas ?? this.puskesmas,
+      poli: poli ?? this.poli,
+      penjamin: penjamin ?? this.penjamin,
+      tanggalKunjungan: tanggalKunjungan ?? this.tanggalKunjungan,
+      jamEstimasi: jamEstimasi ?? this.jamEstimasi,
+      statusKehadiran: statusKehadiran ?? this.statusKehadiran,
+    );
+  }
 }
